@@ -1,0 +1,37 @@
+name = "CasacubertaDicks"
+# Lean v4.37: Mathlib/TauCeti are module-system packages; without this, Lake warns once per import per
+# dependent job (quadratic log growth).
+allowNonModules = true
+defaultTargets = ["CasacubertaDicks"]
+
+# Share the dependency checkouts and caches of the compact project (TauCeti, Mathlib). They come
+# transitively through CDCompact, which pins them; never require them directly.
+packagesDir = "../casacuberta-dicks-compact/.lake/packages"
+
+# The Casacuberta–Dicks theorem for finite complexes (package CDCompact).
+[[require]]
+name = "CDCompact"
+path = "../casacuberta-dicks-compact"
+
+# Whitehead's asphericity conjecture: Bartholdi–Ionin–Kuzminskiy–Mikhailov, arXiv:2612.22493
+# (vendored, Apache-2.0; regenerate with ../scripts/bikm_vendor.sh, never edit by hand).
+[[require]]
+name = "WhiteheadDirect"
+path = "vendor/whitehead-conjecture"
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "CasacubertaDicks"
+
+# The comparator (see README): the challenge states the main theorem against Mathlib and TauCeti
+# only; the solution imports the project. The names differ from the `Challenge` and `Solution` of
+# the compact project, which are visible from here.
+[[lean_lib]]
+name = "CasacubertaDicksChallenge"
+srcDir = "comparator"
+
+[[lean_lib]]
+name = "CasacubertaDicksSolution"
+srcDir = "comparator"

@@ -1,0 +1,132 @@
+/-
+From AxiomMath/CFSG (https://github.com/AxiomMath/CFSG), commit 965a077, file `CFSG/LieType/Ree/ReeHolds.lean`.
+Copyright the AxiomMath/CFSG authors. Released under Apache 2.0 license as described in the file
+vendor/axiom-cfsg/LICENSE.
+Modified for cd-compact: imports pruned; other changes are marked `-- VENDOR:`.
+-/
+module
+
+public import CFSG.Assembly.Defs
+public import CFSG.Blueprint.Catalog
+public import CFSG.Blueprint.Chevalley
+public import CFSG.Blueprint.ChevalleyRoots
+public import CFSG.Foundations.KCore
+public import CFSG.Foundations.MaxCardThompson
+public import CFSG.LieType.BorelTits.Basic
+public import CFSG.LieType.BorelTits.FixedWeighted
+public import CFSG.LieType.Chevalley.Covering
+public import CFSG.LieType.Chevalley.FixedCollection
+public import CFSG.LieType.Chevalley.FixedNative
+public import CFSG.LieType.Chevalley.Native
+public import CFSG.LieType.Chevalley.NativeMonomial
+public import CFSG.LieType.Chevalley.Refined
+public import CFSG.LieType.Chevalley.RelativeWeyl
+public import CFSG.LieType.Chevalley.WeylRoots
+public import CFSG.LieType.Chevalley.WeylSpace
+public import CFSG.LieType.Ree.Duality
+public import CFSG.LieType.Ree.Endo
+public import CFSG.LieType.Ree.EndoRoots
+public import CFSG.LieType.Ree.ReeUnipotent
+public import CFSG.LieType.Ree.RelWeylRee
+public import CFSG.LieType.Ree.ShortModule
+public import CFSG.Open.MatrixModelCore
+public import CFSG.Open.StatedDefs
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Defs
+public import Mathlib
+public import Mathlib.Algebra.Group.Subgroup.Finite
+public import Mathlib.Algebra.Group.Subgroup.Lattice
+public import Mathlib.Algebra.Group.Subgroup.Map
+public import Mathlib.Algebra.Group.Subgroup.Pointwise
+public import Mathlib.Data.Nat.Choose.Factorization
+public import Mathlib.Data.Set.Lattice.Bounded
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Data.Set.Lattice.Image
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Data.Set.Lattice.Order
+public import Mathlib.GroupTheory.Coxeter.Basic
+public import Mathlib.GroupTheory.Coxeter.Length
+public import Mathlib.GroupTheory.Nilpotent
+public import Mathlib.GroupTheory.PGroup
+public import Mathlib.GroupTheory.Perm.List
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.GroupTheory.Subgroup.Center
+public import Mathlib.GroupTheory.Subgroup.Centralizer
+public import Mathlib.GroupTheory.Subgroup.Simple
+public import Mathlib.LinearAlgebra.Matrix.BilinearForm
+public import TauCeti.GroupTheory.Coxeter.Dihedral
+public import TauCeti.GroupTheory.Coxeter.Matsumoto
+public import TauCeti.GroupTheory.Coxeter.Parabolic
+public import TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+public import TauCeti.LinearAlgebra.RootSystem.Coxeter.Matrix
+public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Basic
+public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Classical
+public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Dynkin
+
+public section
+
+namespace CFSG.LieType.Ree
+
+open CFSG.Blueprint CFSG.Blueprint.Chevalley CFSG.LieType.Chevalley CFSG.LieType.BorelTits
+  CFSG.LieType.BorelTits.Weighted ReeTag
+
+variable (t : ReeTag) (K : Type) [Field K] [Finite K] [CharP K t.prime] (a : ℕ)
+
+@[expose] noncomputable def reeFixed : Subgroup (adjointGroup t.tag K) :=
+  MonoidHom.eqLocus (t.reeAut K a).toMonoidHom (MonoidHom.id _)
+
+theorem mem_reeFixed {g : adjointGroup t.tag K} : g ∈ reeFixed t K a ↔ t.reeAut K a g = g :=
+  Iff.rfl
+
+theorem reeFixedGroup_eq_map_reeFixed :
+    reeFixedGroup t.tag K t.perm (fun i => if i ∈ t.longSet then t.prime ^ a
+        else t.prime ^ (a + 1)) =
+      (reeFixed t K a).map (adjointGroup t.tag K).subtype :=
+  (exceptional_reeFixedGroup_eq t K a).2.2
+
+theorem reeFixed_bruhat :
+    ∀ g ∈ reeFixed t K a, ∃ w ∈ t.relWeylRee, ∃ b₁ ∈ (nativeData t.tag K).B,
+      b₁ ∈ reeFixed t K a ∧ ∃ b₂ ∈ (nativeData t.tag K).B, b₂ ∈ reeFixed t K a ∧
+        g = b₁ * nrep t.tag K w * b₂ := by
+  intro g hg
+  obtain ⟨-, hdisj, hexists, hunique⟩ := native_refined_bruhat t.tag K
+  obtain ⟨w, hw, b, hb, hbF, u, hu, huF, rfl⟩ := exists_reeFixed_mul a hdisj hexists hunique hg
+  exact ⟨w, hw, b, hb, hbF, u, RootGroupData.U_le_B (Uminus_le_U t.tag K w hu), huF, rfl⟩
+
+theorem nrep_mem_reeFixed {w : WeylGroup t.tag} (hw : w ∈ t.relWeylRee) :
+    nrep t.tag K w ∈ reeFixed t K a := by
+  rw [mem_reeFixed, reeAut_nrep, (mem_relWeylRee t).1 hw]
+
+theorem reeFixed_hUw :
+    ∀ w ∈ t.relWeylRee, w ≠ 1 → ∃ u ∈ (nativeData t.tag K).U, u ∈ reeFixed t K a ∧
+      nrep t.tag K w * u * (nrep t.tag K w)⁻¹ ∉ (nativeData t.tag K).U := by
+  intro w hw hw1
+  obtain ⟨u, hu, hF, hn⟩ := exists_reeAut_fixed_conj_not_mem_U t K a hw hw1
+  exact ⟨u, hu, hF, hn⟩
+
+theorem holds_reeFixed : Holds (reeFixed t K a) t.prime :=
+  holds_of_fixedNative t.prime (reeFixed t K a) t.relWeylRee (fixedSpace t.reeIsometry)
+    t.reeVector t.inner_reeVector_pos t.reeVector_mem_fixedSpace
+    (fun _ hw _ hx => t.weylAct_mem_fixedSpace_ree hw hx)
+    (fun _ hw => nrep_mem_reeFixed t K a hw) (fun _ hv hfix => t.relWeylRee_fixfree hv hfix)
+    (fun _ hx => t.relWeylRee_cover hx) (reeFixed_bruhat t K a) (reeFixed_hUw t K a)
+
+theorem holds_reeFixedGroup :
+    Holds (reeFixedGroup t.tag K t.perm (fun i => if i ∈ t.longSet then t.prime ^ a
+      else t.prime ^ (a + 1))) t.prime := by
+  rw [reeFixedGroup_eq_map_reeFixed]
+  exact (holds_reeFixed t K a).of_mulEquiv
+    ((reeFixed t K a).equivMapOfInjective _ (adjointGroup t.tag K).subtype_injective)
+
+theorem exists_sylow_reeFixed :
+    ∃ S : Sylow t.prime (reeFixed t K a), (S : Subgroup (reeFixed t K a)) =
+      (nativeData t.tag K).U.comap (reeFixed t K a).subtype := by
+  set F := nativeRootSubgroups t.tag K
+  have hS₀p : IsPGroup t.prime ((nativeData t.tag K).U.comap (reeFixed t K a).subtype) :=
+    (F.isPGroup_U t.prime).comap_of_injective _ Subtype.val_injective
+  refine exists_sylow_eq_of_normalizer t.prime hS₀p fun g hg ⟨k, hk⟩ => ?_
+  have hgB := normalizer_le_of_fixedData (nrep t.tag K) (nativeData t.tag K).B
+    (nativeData t.tag K).U (reeFixed t K a) t.relWeylRee (reeFixed_bruhat t K a)
+    F.B_le_normalizer_U (by rw [nrep_one]; exact one_mem _) (reeFixed_hUw t K a) hg
+  exact F.mem_U_of_pow_eq_one t.prime hgB (k := k) (by simpa using congrArg Subtype.val hk)
+
+end CFSG.LieType.Ree

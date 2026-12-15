@@ -1,0 +1,344 @@
+/-
+From AxiomMath/CFSG (https://github.com/AxiomMath/CFSG), commit 965a077, file `CFSG/FeitThompson/OddOrder/ComplementPlaneCentralizerWitness.lean`.
+Copyright the AxiomMath/CFSG authors. Released under Apache 2.0 license as described in the file
+vendor/axiom-cfsg/LICENSE.
+Modified for cd-compact: imports pruned; other changes are marked `-- VENDOR:`.
+-/
+module
+-- VENDOR: `open Subgroup` → `open _root_.Subgroup` (inside `namespace CFSG.FeitThompson` it meant `CFSG.FeitThompson.Subgroup` only).
+-- VENDOR: `mem_centralizer_singleton_iff` → `CFSG.VendorCompat.mem_centralizer_singleton_iff_eq` (upstream equation form).
+public import CFSG.VendorCompat.CentralizerEq
+
+public import CFSG.FeitThompson.Definitions.AlphaCore
+import CFSG.FeitThompson.Definitions.ElementActingQuadraticallyOnAGroup
+public import CFSG.FeitThompson.Definitions.NarrowPGroupsAndBetaPrimes
+public import CFSG.FeitThompson.Definitions.NormalSylowHallCore
+public import CFSG.FeitThompson.Definitions.SigmaPrimesAndSigmaCore
+public import CFSG.FeitThompson.Definitions.UniqueMaximalOvergroup
+import CFSG.FeitThompson.Foundations.AbelianSolvable
+import CFSG.FeitThompson.Foundations.SolvableSubgroupSolvable
+public import CFSG.FeitThompson.Local.ElementaryAbelianCubeInvariantPlane
+public import CFSG.FeitThompson.Local.HallCoreLargestNilpotentNormalHall
+import CFSG.FeitThompson.OddOrder.CoprimePlaneFixedDerivedWitness
+import CFSG.FeitThompson.OddOrder.PSubgroupInSigmaCoreOfMaximal
+import CFSG.FeitThompson.OddOrder.SimpleSolvableNormalizerProper
+public import CFSG.FeitThompson.Representations.CoprimePrimeAutFixedConjugacyClasses
+public import CFSG.FeitThompson.Representations.NoInducedIrreducibleFixedOrbitOrder
+public import CFSG.FeitThompson.Representations.OddOrderNonrealCharacters
+public import CFSG.FeitThompson.Statements.TauThirteenTypeIStatements
+public import Mathlib
+public import Mathlib.Algebra.Algebra.Operations
+public import Mathlib.Algebra.Algebra.Subalgebra.Basic
+public import Mathlib.Algebra.BigOperators.Fin
+public import Mathlib.Algebra.BigOperators.Finprod
+public import Mathlib.Algebra.BigOperators.Group.Finset.Indicator
+public import Mathlib.Algebra.BigOperators.GroupWithZero.Action
+public import Mathlib.Algebra.BigOperators.Ring.Finset
+public import Mathlib.Algebra.CharP.Algebra
+public import Mathlib.Algebra.CharP.CharAndCard
+public import Mathlib.Algebra.DirectSum.LinearMap
+public import Mathlib.Algebra.DirectSum.Module
+public import Mathlib.Algebra.EuclideanDomain.Int
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Algebra.Group.ConjFinite
+public import Mathlib.Algebra.Group.End
+public import Mathlib.Algebra.Group.Pointwise.Set.Basic
+public import Mathlib.Algebra.Group.Pointwise.Set.Card
+public import Mathlib.Algebra.Group.Subgroup.Actions
+public import Mathlib.Algebra.Group.Subgroup.Basic
+public import Mathlib.Algebra.Group.Subgroup.Defs
+public import Mathlib.Algebra.Group.Subgroup.Lattice
+public import Mathlib.Algebra.Group.Subgroup.Pointwise
+public import Mathlib.Algebra.Group.Subgroup.ZPowers.Basic
+public import Mathlib.Algebra.Group.TypeTags.Finite
+public import Mathlib.Algebra.Module.LinearMap.Defs
+public import Mathlib.Algebra.Module.Pi
+public import Mathlib.Algebra.Module.Torsion.Basic
+public import Mathlib.Algebra.Module.ZMod
+public import Mathlib.Algebra.MonoidAlgebra.Basic
+public import Mathlib.Algebra.Order.BigOperators.Expect
+public import Mathlib.Algebra.Order.BigOperators.Ring.Finset
+public import Mathlib.Algebra.Order.Field.Basic
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Order.Ring.Abs
+public import Mathlib.Algebra.Polynomial.AlgebraMap
+public import Mathlib.Algebra.Polynomial.Roots
+public import Mathlib.Algebra.Polynomial.SpecificDegree
+public import Mathlib.Algebra.Ring.Action.Submonoid
+public import Mathlib.Algebra.Ring.Divisibility.Basic
+public import Mathlib.Algebra.Torsor.Defs
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Complex.Norm
+public import Mathlib.Analysis.Complex.Order
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.InnerProductSpace.PiL2
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Basic.Finite.Defs
+public import Mathlib.CategoryTheory.Category.Init
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.Fintype.EquivFin
+public import Mathlib.Data.Int.ModEq
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Basic
+public import Mathlib.Data.Nat.Choose.Dvd
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.Nat.Factorization.Basic
+public import Mathlib.Data.Nat.Factorization.Defs
+public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.Data.Nat.Prime.Int
+public import Mathlib.Data.Nat.Totient
+public import Mathlib.Data.Rat.Cast.Order
+public import Mathlib.Data.Rat.Floor
+public import Mathlib.Data.Set.Card
+public import Mathlib.Data.Set.Finite.Basic
+public import Mathlib.Data.Set.Lattice.Bounded
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Data.Set.Lattice.Image
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Data.Set.Lattice.Order
+public import Mathlib.Data.SetLike.Fintype
+public import Mathlib.Data.Sym.Sym2.Init
+public import Mathlib.Data.ZMod.Basic
+public import Mathlib.Data.ZMod.QuotientGroup
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.FieldTheory.Finite.GaloisField
+public import Mathlib.FieldTheory.Finiteness
+public import Mathlib.FieldTheory.IsAlgClosed.AlgebraicClosure
+public import Mathlib.FieldTheory.IsAlgClosed.Basic
+public import Mathlib.FieldTheory.Separable
+public import Mathlib.FieldTheory.SplittingField.Construction
+public import Mathlib.Geometry.Euclidean.Volume.Basic
+public import Mathlib.GroupTheory.Abelianization.Finite
+public import Mathlib.GroupTheory.Commutator.Basic
+public import Mathlib.GroupTheory.Complement
+public import Mathlib.GroupTheory.Coset.Card
+public import Mathlib.GroupTheory.FiniteAbelian.Duality
+public import Mathlib.GroupTheory.FixedPointFree
+public import Mathlib.GroupTheory.Focal
+public import Mathlib.GroupTheory.Frattini
+public import Mathlib.GroupTheory.GroupAction.ConjAct
+public import Mathlib.GroupTheory.GroupAction.Defs
+public import Mathlib.GroupTheory.GroupAction.FixingSubgroup
+public import Mathlib.GroupTheory.GroupAction.Hom
+public import Mathlib.GroupTheory.GroupAction.Ring
+public import Mathlib.GroupTheory.GroupAction.SubMulAction
+public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.IndexNormal
+public import Mathlib.GroupTheory.IsPerfect
+public import Mathlib.GroupTheory.IsSubnormal
+public import Mathlib.GroupTheory.Nilpotent
+public import Mathlib.GroupTheory.NoncommCoprod
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.GroupTheory.PGroup
+public import Mathlib.GroupTheory.Perm.Cycle.Type
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.GroupTheory.QuotientGroup.Defs
+public import Mathlib.GroupTheory.Rank
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.GroupTheory.Solvable
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Basic
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic.Subgroup
+public import Mathlib.GroupTheory.SpecificGroups.ZGroup
+public import Mathlib.GroupTheory.Subgroup.Centralizer
+public import Mathlib.GroupTheory.Subgroup.Simple
+public import Mathlib.GroupTheory.Sylow
+public import Mathlib.GroupTheory.Transfer
+public import Mathlib.LinearAlgebra.Basis.Basic
+public import Mathlib.LinearAlgebra.BilinearForm.Orthogonal
+public import Mathlib.LinearAlgebra.Dimension.Finrank
+public import Mathlib.LinearAlgebra.Eigenspace.Basic
+public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+public import Mathlib.LinearAlgebra.Eigenspace.Pi
+public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
+public import Mathlib.LinearAlgebra.Eigenspace.Triangularizable
+public import Mathlib.LinearAlgebra.Eigenspace.Zero
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.FixedSubmodule
+public import Mathlib.LinearAlgebra.FreeModule.PID
+public import Mathlib.LinearAlgebra.GeneralLinearGroup.Basic
+public import Mathlib.LinearAlgebra.Matrix.Basis
+public import Mathlib.LinearAlgebra.Matrix.Charpoly.Minpoly
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Defs
+public import Mathlib.LinearAlgebra.Matrix.Module
+public import Mathlib.LinearAlgebra.Matrix.NonsingularInverse
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import Mathlib.LinearAlgebra.Matrix.Rank
+public import Mathlib.LinearAlgebra.Matrix.Unique
+public import Mathlib.LinearAlgebra.Semisimple
+public import Mathlib.LinearAlgebra.TensorProduct.Pi
+public import Mathlib.NumberTheory.Basic
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.Multiplicity
+public import Mathlib.NumberTheory.Niven
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.Order.Atoms
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Order.Setoid.Partition
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.RepresentationTheory.Character
+public import Mathlib.RepresentationTheory.FiniteIndex
+public import Mathlib.RepresentationTheory.Homological.GroupCohomology.LowDegree
+public import Mathlib.RepresentationTheory.Induced
+public import Mathlib.RepresentationTheory.Invariants
+public import Mathlib.RepresentationTheory.Irreducible
+public import Mathlib.RepresentationTheory.Maschke
+public import Mathlib.RepresentationTheory.Semisimple
+public import Mathlib.RepresentationTheory.Submodule
+public import Mathlib.RingTheory.Coprime.Lemmas
+public import Mathlib.RingTheory.DedekindDomain.Basic
+public import Mathlib.RingTheory.Flat.Equalizer
+public import Mathlib.RingTheory.Flat.FaithfullyFlat.Basic
+public import Mathlib.RingTheory.Flat.TorsionFree
+public import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
+public import Mathlib.RingTheory.IntegralClosure.IsIntegral.Defs
+public import Mathlib.RingTheory.LocalRing.Basic
+public import Mathlib.RingTheory.LocalRing.Module
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.RootsOfUnity.AlgebraicallyClosed
+public import Mathlib.RingTheory.RootsOfUnity.PrimitiveRoots
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Tactic.Abel
+public import Mathlib.Tactic.Bound.Init
+public import Mathlib.Tactic.ContinuousFunctionalCalculus
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.Group
+public import Mathlib.Tactic.Inclusion.Extension.Core.Core
+public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
+public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
+public import Mathlib.Tactic.Linarith.Frontend
+public import Mathlib.Tactic.LinearCombination
+public import Mathlib.Tactic.NoncommRing
+public import Mathlib.Tactic.NormNum.Abs
+public import Mathlib.Tactic.NormNum.DivMod
+public import Mathlib.Tactic.NormNum.GCD
+public import Mathlib.Tactic.NormNum.Ineq
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.OfScientific
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Pow
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.Polynomial.Basic
+public import Mathlib.Tactic.Positivity.Finset
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Tactic.Ring.RingNF
+public import Mathlib.Topology.Sheaves.Init
+
+namespace CFSG.FeitThompson.Proofs
+
+public section
+
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+
+open CFSG.FeitThompson CFSG.FeitThompson.Prep05 _root_.Subgroup
+
+universe u
+
+variable {G : Type*} [Group G]
+
+theorem map_autFixedSubgroup_conjOnNormalized {H A : Subgroup G}
+    (hAn : A ≤ normalizer (H : Set G)) (a : ↥A) :
+    (autFixedSubgroup (conjOnNormalized H hAn a)).map H.subtype =
+      centralizerIn H (zpowers (a : G)) := by
+  ext y
+  simp only [Subgroup.mem_map, Subgroup.coe_subtype, mem_autFixedSubgroup, centralizerIn_eq,
+    Subgroup.mem_inf, zpowers_eq_closure, Subgroup.centralizer_closure,
+    CFSG.VendorCompat.mem_centralizer_singleton_iff_eq]
+  constructor
+  · rintro ⟨z, hz, rfl⟩
+    refine ⟨z.2, ?_⟩
+    have h : (a : G) * (z : G) * (a : G)⁻¹ = (z : G) := by
+      rw [← conjOnNormalized_apply_coe hAn a z, hz]
+    calc (z : G) * (a : G) = ((a : G) * z * (a : G)⁻¹) * a := by rw [h]
+      _ = (a : G) * z := by group
+  · rintro ⟨hyH, hcomm⟩
+    refine ⟨⟨y, hyH⟩, Subtype.ext ?_, rfl⟩
+    rw [conjOnNormalized_apply_coe]
+    calc (a : G) * y * (a : G)⁻¹ = ((y : G) * a) * (a : G)⁻¹ := by rw [← hcomm]
+      _ = y := by group
+
+theorem exists_mem_orderOf_eq_not_centralizerIn_le_commutator [Finite G] {p : ℕ} (hp : p.Prime)
+    {H A : Subgroup G} (hAn : A ≤ normalizer (H : Set G)) (hplane : IsPPlane p A)
+    [Group.IsSolvable ↥H] (hH : H ≠ ⊥) (hpH : ¬ p ∣ Nat.card ↥H) :
+    ∃ x ∈ A, orderOf x = p ∧ ¬ centralizerIn H (zpowers x) ≤ ⁅H, H⁆ := by
+  have : Fact p.Prime := ⟨hp⟩
+  have : Nontrivial ↥H := (Subgroup.nontrivial_iff_ne_bot H).2 hH
+  obtain ⟨hAab, hAcard⟩ := hplane
+  have hexp : ∀ a : ↥A, a ^ p = 1 := fun a =>
+    Subtype.ext (by simpa using hAab.pow_eq_one (a : G) a.2)
+  obtain ⟨a, ha1, hna⟩ := exists_ne_one_autFixedSubgroup_not_le_commutator hp hAcard hexp
+    (conjOnNormalized H hAn) hpH
+  have hx1 : (a : G) ≠ 1 := fun h => ha1 (Subtype.ext h)
+  have hord : orderOf (a : G) = p :=
+    orderOf_eq_prime (by simpa using congrArg Subtype.val (hexp a)) hx1
+  refine ⟨(a : G), a.2, hord, fun hle => hna ?_⟩
+  rw [← Subgroup.map_le_map_iff_of_injective H.subtype_injective,
+    map_autFixedSubgroup_conjOnNormalized, Subgroup.map_subtype_commutator]
+  exact hle
+
+theorem FPF_complement_plane_centralizer_witness :
+    Statements.FPF_complement_plane_centralizer_witness.{u} := by
+  intro G _ _ hG M hM hHbot p hp hpH P hPM hPp hplane huniq
+  have := hG.isSimpleGroup
+  have hna := hG.not_isMulCommutative
+  have : Fact p.Prime := ⟨hp⟩
+  obtain ⟨A, hAP, hAplane⟩ := hplane
+  have hpP : p ∣ Nat.card ↥P :=
+    dvd_trans (hAplane.2 ▸ dvd_pow_self p two_ne_zero) (Subgroup.card_dvd_of_le hAP)
+  have hPbot : P ≠ ⊥ := by
+    intro h
+    rw [h, Subgroup.card_bot] at hpP
+    exact hp.one_lt.ne' (Nat.dvd_one.mp hpP)
+  obtain ⟨L, hL, hPL⟩ := exists_isCoatom_le_sigmaCore_of_isPGroup hna hG.odd_natCard
+    hG.isSolvable_of_ne_top hp hPbot hPp
+  have hLM : L ≠ M := fun h =>
+    hpH (dvd_trans hpP (Subgroup.card_dvd_of_le (h ▸ hPL)))
+  have hMsolv := hG.isSolvable_of_ne_top M hM.1
+  have : Group.IsSolvable ↥(sigmaCore M) := isSolvable_of_le (sigmaCore_le M)
+  have hAn : A ≤ normalizer ((sigmaCore M : Subgroup G) : Set G) :=
+    (hAP.trans hPM).trans (le_normalizer_sigmaCore M)
+  obtain ⟨x, hxA, hord, hxder⟩ :=
+    exists_mem_orderOf_eq_not_centralizerIn_le_commutator hp hAn hAplane hHbot hpH
+  have hxP : x ∈ P := hAP hxA
+  have hxne : centralizerIn (sigmaCore M) (zpowers x) ≠ ⊥ := fun h => hxder (h ▸ bot_le)
+  have hu := huniq x hxP hord hxne
+  have hx1 : x ≠ 1 := by
+    intro h
+    rw [h, orderOf_one] at hord
+    exact hp.one_lt.ne hord
+  have hzbot : (zpowers x : Subgroup G) ≠ ⊥ := fun h => hx1 (Subgroup.zpowers_eq_bot.mp h)
+  have : Group.IsSolvable ↥(zpowers x : Subgroup G) := isSolvable_of_isMulCommutative
+  have hNlt : normalizer ((zpowers x : Subgroup G) : Set G) < ⊤ :=
+    normalizer_coe_lt_top_of_isSolvable hna hzbot
+  have hCN : centralizer ({x} : Set G) ≤ normalizer ((zpowers x : Subgroup G) : Set G) := by
+    rw [← Subgroup.centralizer_closure, ← Subgroup.zpowers_eq_closure]
+    exact Subgroup.centralizer_le_normalizer _
+  have hNM : normalizer ((zpowers x : Subgroup G) : Set G) ≤ M := hu.le_of_ne_top hCN hNlt.ne
+  exact ⟨L, hL, x, hxP, hord, hPL, hxder, hNM, fun hCL => hLM (hu.eq_of_isCoatom hL hCL)⟩
+
+end
+
+end CFSG.FeitThompson.Proofs

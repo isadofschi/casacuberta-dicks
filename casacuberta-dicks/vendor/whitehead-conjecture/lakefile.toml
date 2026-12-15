@@ -1,0 +1,18 @@
+name = "WhiteheadDirect"
+version = "0.1.0"
+allowNonModules = true
+defaultTargets = ["WhiteheadDirect"]
+
+[[lean_lib]]
+name = "OAI"
+globs = ["OAI.+"]
+
+[[lean_lib]]
+name = "IdentitySystem"
+globs = ["IdentitySystem", "IdentitySystem.+"]
+
+[[lean_lib]]
+name = "CyclicTowers"
+
+[[lean_lib]]
+name = "WhiteheadDirect"

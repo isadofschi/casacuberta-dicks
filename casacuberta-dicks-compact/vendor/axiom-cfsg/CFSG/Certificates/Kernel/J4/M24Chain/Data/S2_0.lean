@@ -1,0 +1,14 @@
+/-
+From AxiomMath/CFSG (https://github.com/AxiomMath/CFSG), commit 965a077, file `CFSG/Certificates/Kernel/J4/M24Chain/Data/S2_0.lean`.
+Copyright the AxiomMath/CFSG authors. Released under Apache 2.0 license as described in the file
+vendor/axiom-cfsg/LICENSE.
+Unmodified.
+-/
+module
+
+import CFSG.Certificates.Kernel.Common.Harness
+import CFSG.Certificates.Kernel.Common.NatItems
+import CFSG.Certificates.Kernel.Common.Repo
+
+#kc_repo #kc_nat_items CFSG.KD.M24S2 "CFSG/Certificates/Kernel/J4/M24Chain/Data/S2/const_0.items" 3519 4811175475919713845
+  B0 W[102] R[29] S[4] LV0 INV INV8 nC

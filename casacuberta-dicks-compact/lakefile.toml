@@ -1,0 +1,38 @@
+name = "CDCompact"
+# Lean v4.37: Mathlib/TauCeti are module-system packages; without this, Lake warns once per import per
+# dependent job (quadratic in the number of imports, which exhausted memory).
+allowNonModules = true
+defaultTargets = ["CDCompact"]
+
+# Mathlib comes transitively through TauCeti (TauCeti's lake-manifest.json pins the exact commit).
+# Do not require Mathlib directly: that would fight TauCeti's pin.
+# TauCeti is pinned to a commit and bumped deliberately (also bump lean-toolchain to match).
+# CFSG is NOT a dependency: it enters as the hypothesis `TauCeti.ClassificationStatement`
+# (proved by AxiomMath/CFSG against TauCeti 6e0c6ac).
+[[require]]
+name = "TauCeti"
+git = "https://github.com/TauCetiProject/TauCeti"
+rev = "fd1a388b2510860bfb44f025bc8a643d4400d8b0"
+
+[leanOptions]
+autoImplicit = false
+
+[[lean_lib]]
+name = "CDCompact"
+
+# Pieces vendored (import-pruned, ported to our toolchain) from AxiomMath/CFSG, Apache-2.0.
+# Module names are kept (`CFSG.*`) so files diff cleanly against upstream.
+[[lean_lib]]
+name = "AxiomCFSG"
+srcDir = "vendor/axiom-cfsg"
+globs = ["CFSG.+", "Certificates.+"]
+
+# `lake comparator --config comparator/comparator.json` (see README): the challenge states the main
+# theorem against Mathlib and TauCeti only; the solution imports the project.
+[[lean_lib]]
+name = "Challenge"
+srcDir = "comparator"
+
+[[lean_lib]]
+name = "Solution"
+srcDir = "comparator"

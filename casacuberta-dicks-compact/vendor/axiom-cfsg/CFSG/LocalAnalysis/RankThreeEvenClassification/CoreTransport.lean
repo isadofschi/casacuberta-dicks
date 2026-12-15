@@ -1,0 +1,244 @@
+/-
+From AxiomMath/CFSG (https://github.com/AxiomMath/CFSG), commit 965a077, file `CFSG/LocalAnalysis/RankThreeEvenClassification/CoreTransport.lean`.
+Copyright the AxiomMath/CFSG authors. Released under Apache 2.0 license as described in the file
+vendor/axiom-cfsg/LICENSE.
+Modified for cd-compact: imports pruned; other changes are marked `-- VENDOR:`.
+-/
+module
+
+public import CFSG.LocalAnalysis.RankThreeEvenClassification.GeneratedCore
+public import CFSG.LocalAnalysis.RankThreeEvenClassification.RankTransport
+public import CFSG.Open.LocalVocabulary
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Defs
+public import Mathlib
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Algebra.Group.Action.Faithful
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.Group.Nat.Even
+public import Mathlib.Algebra.Group.Subgroup.Basic
+public import Mathlib.Algebra.Group.Subgroup.Defs
+public import Mathlib.Algebra.Group.Subgroup.Finite
+public import Mathlib.Algebra.Group.Subgroup.Lattice
+public import Mathlib.Algebra.Group.Subgroup.Map
+public import Mathlib.Algebra.Group.Subgroup.Pointwise
+public import Mathlib.Algebra.Group.TypeTags.Finite
+public import Mathlib.Algebra.Module.ZMod
+public import Mathlib.Algebra.MonoidAlgebra.Basic
+public import Mathlib.Algebra.Notation.Bracket
+public import Mathlib.Algebra.Notation.Defs
+public import Mathlib.Algebra.Ring.Subring.Basic
+public import Mathlib.Basic.Finite.Defs
+public import Mathlib.Basic.Logic.Basic
+public import Mathlib.Data.Nat.Choose.Factorization
+public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.Data.Rat.Floor
+public import Mathlib.Data.Set.Lattice.Bounded
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Data.Set.Lattice.Image
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Data.Set.Lattice.Order
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.GroupTheory.Commutator.Basic
+public import Mathlib.GroupTheory.Exponent
+public import Mathlib.GroupTheory.Frattini
+public import Mathlib.GroupTheory.GroupAction.FixingSubgroup
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.IsPerfect
+public import Mathlib.GroupTheory.IsSubnormal
+public import Mathlib.GroupTheory.Nilpotent
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.GroupTheory.PGroup
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.GroupTheory.SchurZassenhaus
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.GroupTheory.Solvable
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic
+public import Mathlib.GroupTheory.SpecificGroups.ZGroup
+public import Mathlib.GroupTheory.Subgroup.Center
+public import Mathlib.GroupTheory.Subgroup.Centralizer
+public import Mathlib.GroupTheory.Subgroup.Simple
+public import Mathlib.GroupTheory.Sylow
+public import Mathlib.GroupTheory.Transfer
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.Order.Atoms.Finite
+public import Mathlib.Order.Lattice.Nat
+public import Mathlib.Order.RelSeries
+public import Mathlib.Order.SetNotation
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.SetTheory.Cardinal.NatCard
+public import Mathlib.Tactic.Basic
+public import Mathlib.Tactic.Eqns
+public import Mathlib.Tactic.TypeStar
+public import TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+
+public section
+
+open CFSG.Open
+open scoped Pointwise
+
+namespace CFSG.RankThreeEvenClassification.Helpers
+
+universe u v
+
+theorem subgroup_map_equiv_symm {G : Type u} {otherGroup : Type v}
+    [Group G] [Group otherGroup] (equivalence : G ≃* otherGroup) (subgroup : Subgroup G) :
+    (subgroup.map equivalence.toMonoidHom).map equivalence.symm.toMonoidHom = subgroup := by
+  have hcomposition : equivalence.symm.toMonoidHom.comp equivalence.toMonoidHom =
+      MonoidHom.id G := by
+    ext element
+    exact equivalence.symm_apply_apply element
+  rw [Subgroup.map_map, hcomposition, Subgroup.map_id]
+
+theorem centralizer_map_equiv {G : Type u} {otherGroup : Type v}
+    [Group G] [Group otherGroup] (equivalence : G ≃* otherGroup) (subgroup : Subgroup G) :
+    (Subgroup.centralizer (subgroup : Set G)).map equivalence.toMonoidHom =
+      Subgroup.centralizer (subgroup.map equivalence.toMonoidHom : Set otherGroup) := by
+  ext element
+  constructor
+  · intro hmem
+    obtain ⟨preimage, hpreimage, rfl⟩ := Subgroup.mem_map.mp hmem
+    apply Subgroup.mem_centralizer_iff.mpr
+    intro other hother
+    obtain ⟨otherPreimage, hotherPreimage, rfl⟩ := Subgroup.mem_map.mp hother
+    rw [← map_mul, ← map_mul]
+    exact congrArg equivalence (Subgroup.mem_centralizer_iff.mp hpreimage
+      otherPreimage hotherPreimage)
+  · intro hmem
+    apply Subgroup.mem_map.mpr
+    refine ⟨equivalence.symm element, ?_, equivalence.apply_symm_apply element⟩
+    apply Subgroup.mem_centralizer_iff.mpr
+    intro other hother
+    apply equivalence.injective
+    simp only [map_mul, MulEquiv.apply_symm_apply]
+    exact Subgroup.mem_centralizer_iff.mp hmem (equivalence other)
+      (Subgroup.mem_map_of_mem equivalence.toMonoidHom hother)
+
+theorem relativeCentralizer_map_equiv {G : Type u} {otherGroup : Type v}
+    [Group G] [Group otherGroup] (equivalence : G ≃* otherGroup)
+    (overgroup subgroup : Subgroup G) :
+    (relativeCentralizer overgroup subgroup).map equivalence.toMonoidHom =
+      relativeCentralizer (overgroup.map equivalence.toMonoidHom)
+        (subgroup.map equivalence.toMonoidHom) := by
+  rw [relativeCentralizer, Subgroup.map_inf _ _ _ equivalence.injective,
+    centralizer_map_equiv]
+  rfl
+
+theorem centralizerProduct_map_equiv {G : Type u} {otherGroup : Type v}
+    [Group G] [Group otherGroup] (equivalence : G ≃* otherGroup)
+    (overgroup subgroup : Subgroup G) :
+    (centralizerProduct overgroup subgroup).map equivalence.toMonoidHom =
+      centralizerProduct (overgroup.map equivalence.toMonoidHom)
+        (subgroup.map equivalence.toMonoidHom) := by
+  rw [centralizerProduct, Subgroup.map_sup, relativeCentralizer_map_equiv]
+  rfl
+
+theorem generatedPCore_map_le {G : Type u} {otherGroup : Type v}
+    [Group G] [Group otherGroup] [Finite G] [Finite otherGroup]
+    (prime : ℕ) (hprime : prime.Prime) (threshold : ℕ)
+    (equivalence : G ≃* otherGroup) (overgroup : Subgroup G) :
+    (generatedPCore prime threshold overgroup).map equivalence.toMonoidHom ≤
+      generatedPCore prime threshold (overgroup.map equivalence.toMonoidHom) := by
+  unfold generatedPCore
+  simp only [Subgroup.map_iSup]
+  refine iSup_le fun subgroup => iSup_le fun hle => iSup_le fun hrank => ?_
+  rw [Subgroup.map_equiv_normalizer_eq]
+  apply normalizer_le_generatedPCore prime threshold (overgroup.map equivalence.toMonoidHom)
+    (subgroup.map equivalence.toMonoidHom) (Subgroup.map_mono hle)
+  simpa only [pRank_map_equiv prime hprime] using hrank
+
+theorem generatedPCore_map_equiv {G : Type u} {otherGroup : Type v}
+    [Group G] [Group otherGroup] [Finite G] [Finite otherGroup]
+    (prime : ℕ) (hprime : prime.Prime) (threshold : ℕ)
+    (equivalence : G ≃* otherGroup) (overgroup : Subgroup G) :
+    (generatedPCore prime threshold overgroup).map equivalence.toMonoidHom =
+      generatedPCore prime threshold (overgroup.map equivalence.toMonoidHom) := by
+  apply le_antisymm (generatedPCore_map_le prime hprime threshold equivalence overgroup)
+  apply (Subgroup.map_le_map_iff_of_injective
+    (f := equivalence.symm.toMonoidHom) equivalence.symm.injective).mp
+  rw [subgroup_map_equiv_symm]
+  have hreverse := generatedPCore_map_le prime hprime threshold equivalence.symm
+    (overgroup.map equivalence.toMonoidHom)
+  simpa only [subgroup_map_equiv_symm] using hreverse
+
+theorem aschbacherCore_map_le {G : Type u} {otherGroup : Type v}
+    [Group G] [Group otherGroup] [Finite G] [Finite otherGroup]
+    (prime : ℕ) (hprime : prime.Prime) (threshold : ℕ)
+    (equivalence : G ≃* otherGroup) (overgroup : Subgroup G) :
+    (aschbacherCore prime threshold overgroup).map equivalence.toMonoidHom ≤
+      aschbacherCore prime threshold (overgroup.map equivalence.toMonoidHom) := by
+  unfold aschbacherCore
+  simp only [Subgroup.map_iSup]
+  refine iSup_le fun subgroup => iSup_le fun hle => iSup_le fun hrank =>
+    iSup_le fun hproduct => ?_
+  rw [Subgroup.map_equiv_normalizer_eq]
+  apply normalizer_le_aschbacherCore prime threshold (overgroup.map equivalence.toMonoidHom)
+    (subgroup.map equivalence.toMonoidHom) (Subgroup.map_mono hle)
+  · simpa only [pRank_map_equiv prime hprime] using hrank
+  · rw [← centralizerProduct_map_equiv, pRank_map_equiv prime hprime]
+    exact hproduct
+
+theorem aschbacherCore_map_equiv {G : Type u} {otherGroup : Type v}
+    [Group G] [Group otherGroup] [Finite G] [Finite otherGroup]
+    (prime : ℕ) (hprime : prime.Prime) (threshold : ℕ)
+    (equivalence : G ≃* otherGroup) (overgroup : Subgroup G) :
+    (aschbacherCore prime threshold overgroup).map equivalence.toMonoidHom =
+      aschbacherCore prime threshold (overgroup.map equivalence.toMonoidHom) := by
+  apply le_antisymm (aschbacherCore_map_le prime hprime threshold equivalence overgroup)
+  apply (Subgroup.map_le_map_iff_of_injective
+    (f := equivalence.symm.toMonoidHom) equivalence.symm.injective).mp
+  rw [subgroup_map_equiv_symm]
+  have hreverse := aschbacherCore_map_le prime hprime threshold equivalence.symm
+    (overgroup.map equivalence.toMonoidHom)
+  simpa only [subgroup_map_equiv_symm] using hreverse
+
+theorem isTwoLocal_map_equiv {G : Type u} {otherGroup : Type v}
+    [Group G] [Group otherGroup] (equivalence : G ≃* otherGroup)
+    (subgroup : Subgroup G) (hlocal : IsTwoLocal subgroup) :
+    IsTwoLocal (subgroup.map equivalence.toMonoidHom) := by
+  obtain ⟨twosubgroup, hnontrivial, hpgroup, heq⟩ := hlocal
+  refine ⟨twosubgroup.map equivalence.toMonoidHom, ?_, ?_, ?_⟩
+  · exact fun hbot => hnontrivial
+      ((Subgroup.map_eq_bot_iff_of_injective twosubgroup equivalence.injective).mp hbot)
+  · exact hpgroup.of_equiv (equivalence.subgroupMap twosubgroup)
+  · rw [heq, Subgroup.map_equiv_normalizer_eq]
+
+theorem aschbacherCore_smul {G : Type u} [Group G] [Finite G]
+    (prime : ℕ) (hprime : prime.Prime) (threshold : ℕ) (overgroup : Subgroup G) (element : G) :
+    (MulAut.conj element) • aschbacherCore prime threshold overgroup =
+      aschbacherCore prime threshold ((MulAut.conj element) • overgroup) := by
+  exact aschbacherCore_map_equiv prime hprime threshold (MulAut.conj element) overgroup
+
+theorem normalizer_le_normalizer_aschbacherCore {G : Type u} [Group G] [Finite G]
+    (prime : ℕ) (hprime : prime.Prime) (threshold : ℕ) (overgroup : Subgroup G) :
+    Subgroup.normalizer (overgroup : Set G) ≤
+      Subgroup.normalizer (aschbacherCore prime threshold overgroup : Set G) := by
+  intro element hmem
+  apply Subgroup.mem_normalizer_iff_map_conj_eq.mpr
+  change (aschbacherCore prime threshold overgroup).map (MulAut.conj element).toMonoidHom = _
+  rw [aschbacherCore_map_equiv prime hprime threshold]
+  exact congrArg (aschbacherCore prime threshold)
+    (Subgroup.mem_normalizer_iff_map_conj_eq.mp hmem)
+
+theorem core_local_one_sylow_iff {G : Type u} [Group G] [Finite G]
+    (prime : ℕ) (hprime : prime.Prime) (threshold : ℕ) (sylow : Sylow prime G) :
+    (∃ localSubgroup : Subgroup G, IsTwoLocal localSubgroup ∧
+      aschbacherCore prime threshold (sylow : Subgroup G) ≤ localSubgroup) ↔
+    (∀ otherSylow : Sylow prime G, ∃ localSubgroup : Subgroup G, IsTwoLocal localSubgroup ∧
+      aschbacherCore prime threshold (otherSylow : Subgroup G) ≤ localSubgroup) := by
+  have : Fact prime.Prime := ⟨hprime⟩
+  constructor
+  · rintro ⟨localSubgroup, hlocal, hcore⟩ otherSylow
+    obtain ⟨element, rfl⟩ := MulAction.exists_smul_eq G sylow otherSylow
+    refine ⟨localSubgroup.map (MulAut.conj element).toMonoidHom,
+      isTwoLocal_map_equiv (MulAut.conj element) localSubgroup hlocal, ?_⟩
+    change aschbacherCore prime threshold ((MulAut.conj element) • (sylow : Subgroup G)) ≤ _
+    rw [← aschbacherCore_smul prime hprime threshold]
+    exact Subgroup.map_mono hcore
+  · intro hlocal
+    exact hlocal sylow
+
+end CFSG.RankThreeEvenClassification.Helpers

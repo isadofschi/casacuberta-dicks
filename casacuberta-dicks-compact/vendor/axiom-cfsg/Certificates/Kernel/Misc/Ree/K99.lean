@@ -1,0 +1,17 @@
+/-
+From AxiomMath/CFSG (https://github.com/AxiomMath/CFSG), commit 965a077, file `Certificates/Kernel/Misc/Ree/K99.lean`.
+Copyright the AxiomMath/CFSG authors. Released under Apache 2.0 license as described in the file
+vendor/axiom-cfsg/LICENSE.
+Unmodified.
+-/
+module
+
+public import Certificates.Kernel.Misc.Ree.Gen
+
+public section
+
+set_option maxRecDepth 100000
+
+#ree_app Certificates.KernelRee.K99 99 633825300114114700748351602689 524288
+
+end

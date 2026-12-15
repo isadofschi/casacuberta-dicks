@@ -1,0 +1,92 @@
+/-
+From AxiomMath/CFSG (https://github.com/AxiomMath/CFSG), commit 965a077, file `CFSG/ThirdParty/QiuzhenCFSG/Glauberman/MinimalNormalPSubgroupIsElementaryAbelian.lean`.
+Copyright the AxiomMath/CFSG authors. Released under Apache 2.0 license as described in the file
+vendor/axiom-cfsg/LICENSE.
+Modified for cd-compact: imports pruned; other changes are marked `-- VENDOR:`.
+-/
+module
+
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ChiefFactors.Core
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Core
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Defs
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.Group.Subgroup.Basic
+public import Mathlib.Algebra.Group.Subgroup.Defs
+public import Mathlib.Algebra.Group.Subgroup.Lattice
+public import Mathlib.Algebra.Group.Subgroup.Map
+public import Mathlib.Algebra.Group.Subgroup.Pointwise
+public import Mathlib.Algebra.Module.ZMod
+public import Mathlib.Algebra.Notation.Bracket
+public import Mathlib.Algebra.Notation.Defs
+public import Mathlib.Basic.Finite.Defs
+public import Mathlib.Basic.Logic.Basic
+public import Mathlib.Data.Nat.Choose.Factorization
+public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.Data.Set.Lattice.Bounded
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Data.Set.Lattice.Image
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Data.Set.Lattice.Order
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.GroupTheory.Commutator.Basic
+public import Mathlib.GroupTheory.Exponent
+public import Mathlib.GroupTheory.Nilpotent
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.GroupTheory.PGroup
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.GroupTheory.Solvable
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic
+public import Mathlib.GroupTheory.Sylow
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.Order.SetNotation
+public import Mathlib.Tactic.Basic
+public import Mathlib.Tactic.TypeStar
+
+namespace CFSG
+end CFSG
+open CFSG
+
+/-!
+# Minimal normal p-subgroups are elementary abelian at the same prime
+-/
+
+namespace CFSG.Glauberman
+
+universe u
+
+public theorem minimalNormal_pSubgroup_isElementaryAbelian
+    {p : ℕ} [Fact p.Prime] {Q : Type u} [Group Q] [Finite Q]
+    (H : Subgroup Q) [H.Normal] [IsMinimalNormal H]
+    (hHne : H ≠ ⊥) (hHp : IsPGroup p H) :
+    IsElementaryAbelian p H := by
+  classical
+  have hnilpotent : Group.IsNilpotent H := hHp.isNilpotent
+  have hsolvable : Group.IsSolvable H :=
+    @IsNilpotent.to_isSolvable H _ hnilpotent
+  obtain ⟨r, hrprime, hHelem⟩ :=
+    @minimalNormal_solvable_exists_isElementaryAbelian Q _ _ H _ _ hsolvable
+  have hnontrivial : Nontrivial H := (Subgroup.nontrivial_iff_ne_bot H).2 hHne
+  obtain ⟨x, hx_ne⟩ := @exists_ne H hnontrivial (1 : H)
+  have hxpow : x ^ r = 1 :=
+    Monoid.exponent_dvd_iff_forall_pow_eq_one.mp
+      (@IsElementaryAbelian.exponent_dvd_p r H _ hHelem) x
+  have horder_eq_r : orderOf x = r :=
+    @orderOf_eq_prime H _ x r ⟨hrprime⟩ hxpow hx_ne
+  obtain ⟨n, hn⟩ := (IsPGroup.iff_orderOf (p := p) (G := H)).1 hHp x
+  have hn0 : n ≠ 0 := by
+    intro hn0
+    apply hx_ne
+    exact orderOf_eq_one_iff.mp (by simpa [hn0] using hn)
+  have hp_dvd_r : p ∣ r := by
+    rw [← horder_eq_r, hn]
+    exact dvd_pow_self p hn0
+  have hr_eq_p : r = p := by
+    simpa [eq_comm] using
+      (hrprime.dvd_iff_eq (Fact.out : p.Prime).ne_one).1 hp_dvd_r
+  simpa [hr_eq_p] using hHelem
+
+end CFSG.Glauberman

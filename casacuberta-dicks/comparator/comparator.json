@@ -1,0 +1,6 @@
+{
+  "challenge_module": "CasacubertaDicksChallenge",
+  "solution_module": "CasacubertaDicksSolution",
+  "theorem_names": ["CasacubertaDicks.casacubertaDicks"],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}

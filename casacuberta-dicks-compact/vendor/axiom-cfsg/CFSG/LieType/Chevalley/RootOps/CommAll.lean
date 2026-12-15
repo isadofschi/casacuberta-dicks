@@ -1,0 +1,140 @@
+/-
+From AxiomMath/CFSG (https://github.com/AxiomMath/CFSG), commit 965a077, file `CFSG/LieType/Chevalley/RootOps/CommAll.lean`.
+Copyright the AxiomMath/CFSG authors. Released under Apache 2.0 license as described in the file
+vendor/axiom-cfsg/LICENSE.
+Modified for cd-compact: imports pruned; other changes are marked `-- VENDOR:`.
+-/
+module
+-- VENDOR: `Nat.strong_induction_on` case `h` → `ind`.
+
+public import CFSG.Blueprint.Chevalley
+public import CFSG.Blueprint.ChevalleyRoots
+public import CFSG.Foundations.KCore
+public import CFSG.Foundations.MaxCardThompson
+public import CFSG.LieType.Chevalley.NativeMonomial
+public import CFSG.LieType.Chevalley.NativeRoots
+public import CFSG.LieType.Chevalley.RootOps.All
+public import CFSG.LieType.Chevalley.RootOps.Comm
+public import CFSG.LieType.Chevalley.RootOps.Groups
+public import CFSG.LieType.Chevalley.WeylRoots
+public import CFSG.LieType.Chevalley.WeylSpace
+public import CFSG.LieType.RootSystem.Form
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Defs
+public import Mathlib
+public import Mathlib.Algebra.Group.Subgroup.Finite
+public import Mathlib.Algebra.Group.Subgroup.Map
+public import Mathlib.Algebra.Group.Subgroup.Pointwise
+public import Mathlib.Data.Nat.Choose.Factorization
+public import Mathlib.Data.Set.Lattice.Bounded
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Data.Set.Lattice.Image
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Data.Set.Lattice.Order
+public import Mathlib.GroupTheory.Coxeter.Basic
+public import Mathlib.GroupTheory.Coxeter.Length
+public import Mathlib.GroupTheory.Nilpotent
+public import Mathlib.GroupTheory.PGroup
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.GroupTheory.Subgroup.Center
+public import Mathlib.GroupTheory.Subgroup.Centralizer
+public import Mathlib.GroupTheory.Subgroup.Simple
+public import Mathlib.LinearAlgebra.Matrix.BilinearForm
+public import TauCeti.GroupTheory.Coxeter.Dihedral
+public import TauCeti.GroupTheory.Coxeter.Parabolic
+public import TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+public import TauCeti.LinearAlgebra.RootSystem.Coxeter.Matrix
+public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Basic
+public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Classical
+public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Dynkin
+
+public section
+
+namespace CFSG.LieType.Chevalley
+
+open CFSG.Blueprint.Chevalley
+
+variable {τ : Tag}
+
+theorem exists_cartan_pos {α : Fin τ.rank → ℤ} (hα : α ≠ 0) (hnn : ∀ j, 0 ≤ α j) :
+    ∃ i, 0 < α i ∧ 0 < ∑ j, τ.cartan i j * α j := by
+  by_contra hcon
+  push Not at hcon
+  have hd : ∀ i : Fin τ.rank, 0 < τ.symmetrizer i i := by
+    cases τ <;> intro i <;> fin_cases i <;> decide
+  have hsym : ∀ i j : Fin τ.rank, τ.symmetrizedCartan i j = τ.symmetrizer i i * τ.cartan i j := by
+    intro i j
+    cases τ <;> fin_cases i <;> fin_cases j <;> decide
+  set x : Fin τ.rank →₀ ℝ := Finsupp.equivFunOnFinite.symm fun j => (α j : ℝ)
+  have hx : x ≠ 0 := by
+    intro h
+    apply hα
+    funext j
+    have := congrArg (fun y : Fin τ.rank →₀ ℝ => y j) h
+    simpa [x] using this
+  have hxv : ∀ j, x j = (α j : ℝ) := fun j => by simp [x]
+  have hpos := (posDef_symmetrizedCartan τ).2 hx
+  rw [Finsupp.sum_fintype _ _ (fun i => by simp)] at hpos
+  simp only [hxv, star_trivial, Matrix.map_apply, hsym, Int.cast_mul] at hpos
+  have hin : ∀ i, (x.sum fun j xj => (α i : ℝ) * ((τ.symmetrizer i i : ℝ) *
+      (τ.cartan i j : ℝ)) * xj) =
+      ∑ j, (α i : ℝ) * ((τ.symmetrizer i i : ℝ) * (τ.cartan i j : ℝ)) * (α j : ℝ) := fun i => by
+    rw [Finsupp.sum_fintype _ _ (fun j => by simp)]
+    simp [hxv]
+  simp only [hin] at hpos
+  have hle : ∑ i, ∑ j, (α i : ℝ) * ((τ.symmetrizer i i : ℝ) * (τ.cartan i j : ℝ)) * (α j : ℝ) ≤
+      0 := by
+    refine Finset.sum_nonpos fun i _ => ?_
+    have : ∑ j, (α i : ℝ) * ((τ.symmetrizer i i : ℝ) * (τ.cartan i j : ℝ)) * (α j : ℝ) =
+        (α i : ℝ) * (τ.symmetrizer i i : ℝ) * ∑ j, (τ.cartan i j : ℝ) * (α j : ℝ) := by
+      rw [Finset.mul_sum]
+      refine Finset.sum_congr rfl fun j _ => ?_
+      ring
+    rw [this]
+    rcases (hnn i).lt_or_eq with h | h
+    · have h1 : (0 : ℝ) < α i := by exact_mod_cast h
+      have h2 : (0 : ℝ) < τ.symmetrizer i i := by exact_mod_cast hd i
+      have h3 : ∑ j, (τ.cartan i j : ℝ) * (α j : ℝ) ≤ 0 := by
+        exact_mod_cast hcon i h
+      exact mul_nonpos_of_nonneg_of_nonpos (by positivity) h3
+    · rw [← h]
+      simp
+  linarith
+
+theorem exists_reflect_height_lt {α : Fin τ.rank → ℤ} (hα : IsRoot τ α) (hpos : 0 < height α)
+    (hns : ∀ i, α ≠ Pi.single i 1) :
+    ∃ i, IsRoot τ (reflect τ i α) ∧ 0 < height (reflect τ i α) ∧
+      height (reflect τ i α) < height α := by
+  have hnn := (IsRoot.height_pos_iff hα).1 hpos
+  obtain ⟨i, -, hi⟩ := exists_cartan_pos hα.ne_zero hnn
+  refine ⟨i, .reflect i hα, height_reflect_pos hα hpos (hns i), ?_⟩
+  have : height (reflect τ i α) = height α - ∑ j, τ.cartan i j * α j := by
+    simp only [height, reflect, Pi.sub_apply, Pi.smul_apply, smul_eq_mul, Finset.sum_sub_distrib]
+    simp [Pi.single_apply]
+  omega
+
+variable (K : Type) [Field K]
+
+theorem commContained_pos (α β : Root τ) (hα : 0 < height α.1) (hβ : 0 < height β.1)
+    (hne : α ≠ β) : (rootOperatorFamily τ).CommContained K α β := by
+  induction h : (height α.1).toNat using Nat.strong_induction_on generalizing α β with
+  | _ n ih =>
+    by_cases hs : ∃ i, α = simpleRoot τ i
+    · obtain ⟨i, rfl⟩ := hs
+      exact commContained_simpleRoot τ K i β hβ (Ne.symm hne)
+    push Not at hs
+    have hns : ∀ i, α.1 ≠ Pi.single i 1 := fun i h => hs i (Subtype.ext h)
+    obtain ⟨i, hr, hrpos, hrlt⟩ := exists_reflect_height_lt α.2 hα hns
+    by_cases hb : β = simpleRoot τ i
+    · subst hb
+      exact (commContained_simpleRoot τ K i α hα hne).symm
+    have hβ' : 0 < height (reflect τ i β.1) :=
+      height_reflect_pos β.2 hβ fun h => hb (Subtype.ext h)
+    have hne' : simple τ i • α ≠ simple τ i • β := fun h => hne (smul_left_cancel _ h)
+    have hrec := ih (height (reflect τ i α.1)).toNat (by omega) (simple τ i • α)
+      (simple τ i • β) (by rw [coe_smul_root, simple_smul]; exact hrpos)
+      (by rw [coe_smul_root, simple_smul]; exact hβ') hne' (by rw [coe_smul_root, simple_smul])
+    have := (rootOperatorFamily τ).comm_transport i hrec
+    rwa [smul_smul, (coxeterSystem τ).simple_mul_simple_self, one_smul, smul_smul,
+      (coxeterSystem τ).simple_mul_simple_self, one_smul] at this
+
+end CFSG.LieType.Chevalley

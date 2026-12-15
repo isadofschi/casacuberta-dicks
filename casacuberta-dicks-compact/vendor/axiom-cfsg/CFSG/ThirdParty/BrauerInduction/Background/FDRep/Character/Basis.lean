@@ -1,0 +1,124 @@
+/-
+From AxiomMath/CFSG (https://github.com/AxiomMath/CFSG), commit 965a077, file `CFSG/ThirdParty/BrauerInduction/Background/FDRep/Character/Basis.lean`.
+Copyright the AxiomMath/CFSG authors. Released under Apache 2.0 license as described in the file
+vendor/axiom-cfsg/LICENSE.
+Modified for cd-compact: imports pruned; other changes are marked `-- VENDOR:`.
+-/
+module
+
+public import CFSG.ThirdParty.BrauerInduction.Background.FDRep.Basic
+public import CFSG.ThirdParty.BrauerInduction.Background.FDRep.Biproducts
+public import CFSG.ThirdParty.BrauerInduction.Background.FDRep.Character.Basic
+public import CFSG.ThirdParty.BrauerInduction.Background.FDRep.SimpleDecomposition
+public import CFSG.ThirdParty.BrauerInduction.Background.Fintype.Basic
+public import Mathlib.Algebra.Category.ModuleCat.Abelian
+public import Mathlib.Algebra.Category.ModuleCat.Colimits
+public import Mathlib.CategoryTheory.Limits.Shapes.ZeroObjects
+public import Mathlib.CategoryTheory.Preadditive.Schur
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.RepresentationTheory.Character
+public import Mathlib.RepresentationTheory.FDRep
+public import Mathlib.RepresentationTheory.FinGroupCharZero
+public import Mathlib.RingTheory.Finiteness.Prod
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.Tactic.Group
+
+public section
+
+set_option autoImplicit true
+set_option maxSynthPendingDepth 3
+
+namespace CFSG
+end CFSG
+open CFSG
+
+universe u v w
+
+namespace FDRep
+
+variable {k : Type u} {G : Type u}
+variable [Field k] [Group G]
+
+/--
+The character of any finite-dimensional representation lies in the `ℤ`-span of
+the characters of simple representations.
+
+This is proved by decomposing the representation as a finite biproduct of simple
+representations and using additivity of characters over finite biproducts.
+-/
+theorem character_mem_span_simple_characters
+    [Finite G] [CharZero k] [IsAlgClosed k]
+    (V : FDRep k G) :
+    V.character ∈
+      Submodule.span ℤ
+        { χ : G → k |
+            ∃ (S : FDRep k G)
+              (_ : CategoryTheory.Simple S),
+              χ = S.character } := by
+
+  have : NeZero (Nat.card G : k) := ⟨One.natCast_natCard_ne_zero_of_finite G k⟩
+
+  obtain ⟨ι, f, hι, hsimple, ⟨e⟩⟩ :=
+    FDRep.exists_simple_decomposition V
+
+  let : Fintype ι := hι
+
+  rw [FDRep.char_eq_of_iso e]
+  rw [FDRep.char_biproduct]
+
+  exact Submodule.sum_mem _ fun i _ =>
+    Submodule.subset_span
+      ⟨f i, hsimple i, rfl⟩
+
+/--
+A family of finite-dimensional representations containing exactly one
+representative of every simple isomorphism class.
+-/
+structure IsCompleteSetOfSimples
+    {k : Type u} [Field k]
+    {G : Type v} [Group G]
+    {ι : Type*}
+    (S : ι → FDRep k G) : Prop where
+  is_simple : ∀ i, CategoryTheory.Simple (S i)
+  is_distinct : ∀ i j, Nonempty (S i ≅ S j) → i = j
+  is_exhaustive :
+    ∀ T : FDRep k G,
+      CategoryTheory.Simple T → ∃ i, Nonempty (T ≅ S i)
+
+namespace IsCompleteSetOfSimples
+
+/-- Distinct members of a complete set of simples are not isomorphic. -/
+lemma isEmpty_iso_of_ne
+    {k : Type u} [Field k]
+    {G : Type v} [Group G]
+    {ι : Type*}
+    {S : ι → FDRep k G}
+    (hS : FDRep.IsCompleteSetOfSimples S)
+    {i j : ι}
+    (hij : i ≠ j) :
+    IsEmpty (S i ≅ S j) := by
+  refine ⟨?_⟩
+  intro e
+  exact hij (hS.is_distinct i j ⟨e⟩)
+
+/--
+For a complete set of simple representatives, two indexed simples are
+isomorphic iff their indices are equal.
+-/
+lemma iso_iff_eq
+    {k : Type u} [Field k]
+    {G : Type v} [Group G]
+    {ι : Type*}
+    {S : ι → FDRep k G}
+    (hS : FDRep.IsCompleteSetOfSimples S)
+    (i j : ι) :
+    Nonempty (S i ≅ S j) ↔ i = j := by
+  constructor
+  · exact hS.is_distinct i j
+  · rintro rfl
+    exact ⟨CategoryTheory.Iso.refl (S i)⟩
+
+end IsCompleteSetOfSimples
+
+end FDRep

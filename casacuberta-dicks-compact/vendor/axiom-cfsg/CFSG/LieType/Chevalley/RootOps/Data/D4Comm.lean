@@ -1,0 +1,63 @@
+/-
+From AxiomMath/CFSG (https://github.com/AxiomMath/CFSG), commit 965a077, file `CFSG/LieType/Chevalley/RootOps/Data/D4Comm.lean`.
+Copyright the AxiomMath/CFSG authors. Released under Apache 2.0 license as described in the file
+vendor/axiom-cfsg/LICENSE.
+Modified for cd-compact: imports pruned; other changes are marked `-- VENDOR:`.
+-/
+module
+
+public import CFSG.Blueprint.ChevalleyRoots
+public import CFSG.Foundations.KCore
+public import CFSG.Foundations.MaxCardThompson
+public import CFSG.LieType.Chevalley.NativeMonomial
+public import CFSG.LieType.Chevalley.RootOps.Poly
+public import CFSG.LieType.Chevalley.WeylRoots
+public import CFSG.LieType.Chevalley.WeylSpace
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Defs
+public import Mathlib
+public import Mathlib.Algebra.Group.Subgroup.Finite
+public import Mathlib.Algebra.Group.Subgroup.Map
+public import Mathlib.Algebra.Group.Subgroup.Pointwise
+public import Mathlib.Data.Nat.Choose.Factorization
+public import Mathlib.Data.Set.Lattice.Bounded
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Data.Set.Lattice.Image
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Data.Set.Lattice.Order
+public import Mathlib.GroupTheory.Coxeter.Basic
+public import Mathlib.GroupTheory.Coxeter.Length
+public import Mathlib.GroupTheory.Nilpotent
+public import Mathlib.GroupTheory.PGroup
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.GroupTheory.Subgroup.Center
+public import Mathlib.GroupTheory.Subgroup.Centralizer
+public import Mathlib.GroupTheory.Subgroup.Simple
+public import Mathlib.LinearAlgebra.Matrix.BilinearForm
+public import TauCeti.GroupTheory.Coxeter.Dihedral
+public import TauCeti.GroupTheory.Coxeter.Parabolic
+public import TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+public import TauCeti.LinearAlgebra.RootSystem.Coxeter.Matrix
+public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Basic
+public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Classical
+public import TauCeti.LinearAlgebra.RootSystem.FiniteType.Dynkin
+
+public section
+
+namespace CFSG.LieType.Chevalley.RootOps
+
+@[expose] def d4Reps : List (ℕ × ℕ × List Factor) := [
+  (0, 1, []),
+  (0, 2, [(1, 1, 5, -1)]),
+  (0, 3, []),
+  (0, 5, []),
+  (0, 22, [])]
+
+@[expose] def d4Cover : List ℕ := [
+  16, 4128, 8240, 12368, 135280, 266384, 143552, 274640, 2363632, 2371888, 16736, 824377345,
+  288068210721, 824393777, 2487091466321, 288068218993, 18004250769, 2487091474625, 155443204305,
+  18004259057, 155443212593, 824385889, 617114091393026, 36769810, 70324274, 617114091401298,
+  36778098, 70332562, 3211458, 3219666, 3227890, 607195442, 607203682, 826482691, 826490899,
+  150662680611, 2410601910355, 9416413299, 150662688915, 150662615235, 2410601918675, 9416421619,
+  150662623539, 826474851]
+
+end CFSG.LieType.Chevalley.RootOps

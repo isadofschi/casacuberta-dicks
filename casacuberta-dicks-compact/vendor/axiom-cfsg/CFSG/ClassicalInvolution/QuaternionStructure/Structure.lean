@@ -1,0 +1,297 @@
+/-
+From AxiomMath/CFSG (https://github.com/AxiomMath/CFSG), commit 965a077, file `CFSG/ClassicalInvolution/QuaternionStructure/Structure.lean`.
+Copyright the AxiomMath/CFSG authors. Released under Apache 2.0 license as described in the file
+vendor/axiom-cfsg/LICENSE.
+Modified for cd-compact: imports pruned; other changes are marked `-- VENDOR:`.
+-/
+module
+
+public import CFSG.CharacterTheory.Semidihedral.CentralQuotients
+public import CFSG.CharacterTheory.Semidihedral.DihedralQuaternion
+public import CFSG.CharacterTheory.Semidihedral.NormalForm
+public import CFSG.CharacterTheory.Semidihedral.Presentation
+public import CFSG.CharacterTheory.Semidihedral.Subgroups
+public import CFSG.ClassicalInvolution.QuaternionStructure.CentralQuotient
+public import CFSG.ClassicalInvolution.QuaternionStructure.Lifting
+public import CFSG.ClassicalInvolution.QuaternionStructure.OddCoreQuotient
+public import CFSG.Foundations.MaxCardThompson
+public import CFSG.GroupTheory.PCore.Defs
+public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Huppert.II.theorem_6_11
+public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.PFAppendixIII.Basic
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.BGsection1.Defs
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ChiefFactors.Proposition12
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.ElementaryAbelian
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.Fitting.Core
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Defs
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Lemmas
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.HallSubgroups.Complements
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.Defs
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PCore
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PCore.PPrimeCore
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PGroup.Omega
+public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.Classification
+public import CFSG.ThirdParty.QiuzhenCFSG.GorensteinWalter.LinearThreeEquiv
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.Maschke
+public import Mathlib
+public import Mathlib.Algebra.BigOperators.Group.Finset.Defs
+public import Mathlib.Algebra.CharP.CharAndCard
+public import Mathlib.Algebra.Field.ZMod
+public import Mathlib.Algebra.Group.Action.Defs
+public import Mathlib.Algebra.Group.Action.Faithful
+public import Mathlib.Algebra.Group.AddChar
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.Group.Nat.Even
+public import Mathlib.Algebra.Group.Subgroup.Basic
+public import Mathlib.Algebra.Group.Subgroup.Defs
+public import Mathlib.Algebra.Group.Subgroup.Finite
+public import Mathlib.Algebra.Group.Subgroup.Lattice
+public import Mathlib.Algebra.Group.Subgroup.Map
+public import Mathlib.Algebra.Group.Subgroup.Pointwise
+public import Mathlib.Algebra.Group.TypeTags.Finite
+public import Mathlib.Algebra.Module.ZMod
+public import Mathlib.Algebra.MonoidAlgebra.Basic
+public import Mathlib.Algebra.Notation.Bracket
+public import Mathlib.Algebra.Notation.Defs
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Algebra.Ring.Subring.Basic
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Basic.Finite.Defs
+public import Mathlib.Basic.Logic.Basic
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.Fintype.CardEmbedding
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Dvd
+public import Mathlib.Data.Nat.Choose.Factorization
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Data.Nat.Prime.Defs
+public import Mathlib.Data.Rat.Floor
+public import Mathlib.Data.Set.Lattice.Bounded
+public import Mathlib.Data.Set.Lattice.Disjoint
+public import Mathlib.Data.Set.Lattice.Image
+public import Mathlib.Data.Set.Lattice.Indexed
+public import Mathlib.Data.Set.Lattice.Order
+public import Mathlib.Data.ZMod.Defs
+public import Mathlib.FieldTheory.Finite.Basic
+public import Mathlib.FieldTheory.Finite.GaloisField
+public import Mathlib.Geometry.Euclidean.Volume.Basic
+public import Mathlib.GroupTheory.Commutator.Basic
+public import Mathlib.GroupTheory.Exponent
+public import Mathlib.GroupTheory.Frattini
+public import Mathlib.GroupTheory.GroupAction.ConjAct
+public import Mathlib.GroupTheory.GroupAction.FixingSubgroup
+public import Mathlib.GroupTheory.GroupAction.MultipleTransitivity
+public import Mathlib.GroupTheory.GroupAction.Primitive
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.IsPerfect
+public import Mathlib.GroupTheory.IsSubnormal
+public import Mathlib.GroupTheory.Nilpotent
+public import Mathlib.GroupTheory.NoncommCoprod
+public import Mathlib.GroupTheory.OrderOfElement
+public import Mathlib.GroupTheory.PGroup
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.GroupTheory.SchurZassenhaus
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.GroupTheory.Solvable
+public import Mathlib.GroupTheory.SpecificGroups.Alternating
+public import Mathlib.GroupTheory.SpecificGroups.Alternating.Centralizer
+public import Mathlib.GroupTheory.SpecificGroups.Alternating.KleinFour
+public import Mathlib.GroupTheory.SpecificGroups.Alternating.Simple
+public import Mathlib.GroupTheory.SpecificGroups.Cyclic
+public import Mathlib.GroupTheory.SpecificGroups.Dihedral
+public import Mathlib.GroupTheory.SpecificGroups.Quaternion
+public import Mathlib.GroupTheory.SpecificGroups.ZGroup
+public import Mathlib.GroupTheory.Subgroup.Center
+public import Mathlib.GroupTheory.Subgroup.Centralizer
+public import Mathlib.GroupTheory.Subgroup.Simple
+public import Mathlib.GroupTheory.Sylow
+public import Mathlib.GroupTheory.Transfer
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Center
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Card
+public import Mathlib.LinearAlgebra.Matrix.GeneralLinearGroup.Projective
+public import Mathlib.LinearAlgebra.Matrix.ProjectiveSpecialLinearGroup
+public import Mathlib.LinearAlgebra.Matrix.Transvection
+public import Mathlib.LinearAlgebra.Projectivization.Action
+public import Mathlib.LinearAlgebra.Projectivization.Cardinality
+public import Mathlib.LinearAlgebra.Projectivization.Independence
+public import Mathlib.LinearAlgebra.Projectivization.PSL.PSL2
+public import Mathlib.LinearAlgebra.SpecialLinearGroup
+public import Mathlib.LinearAlgebra.Transvection.Basic
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.Order.Atoms.Finite
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.Order.Lattice.Nat
+public import Mathlib.Order.RelSeries
+public import Mathlib.Order.SetNotation
+public import Mathlib.RepresentationTheory.Basic
+public import Mathlib.RepresentationTheory.Submodule
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import Mathlib.RingTheory.ZMod.Torsion
+public import Mathlib.SetTheory.Cardinal.Finite
+public import Mathlib.SetTheory.Cardinal.NatCard
+public import Mathlib.Tactic
+public import Mathlib.Tactic.Basic
+public import Mathlib.Tactic.Basify
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.Eqns
+public import Mathlib.Tactic.Group
+public import Mathlib.Tactic.Inclusion.Extension.Core.Core
+public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Hypotheses
+public import Mathlib.Tactic.Inclusion.Extension.IntervalDyadicReal.Rational
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.TypeStar
+public import Mathlib.Topology.Sheaves.Init
+public import TauCeti.GroupTheory.SpecificGroups.CFSG.Classification
+public import TauCeti.LinearAlgebra.Matrix.SpecialLinearGroup.Transvection
+
+public section
+
+namespace CFSG.ClassicalInvolution.QuaternionStructure
+
+open CFSG CFSG.GorensteinWalter
+open scoped MatrixGroups
+
+universe u
+
+namespace QuaternionSetting
+
+variable {G : Type u} [Group G] {z : G} {r : ℕ} (h : QuaternionSetting G z r)
+
+include h
+
+omit h in
+theorem exists_hom_of_comap [Finite G] [(Subgroup.zpowers z).Normal]
+    (L' : Subgroup (G ⧸ Subgroup.zpowers z)) {A : Type*} [Group A] (e : L' ≃* A) :
+    ∃ φ : (L'.comap (QuotientGroup.mk' (Subgroup.zpowers z))) →* A,
+      Function.Surjective φ ∧
+        φ.ker.map (L'.comap (QuotientGroup.mk' (Subgroup.zpowers z))).subtype =
+          Subgroup.zpowers z := by
+  let π : G →* G ⧸ Subgroup.zpowers z := QuotientGroup.mk' (Subgroup.zpowers z)
+  have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
+  let M : Subgroup G := L'.comap π
+  let ρ : M →* L' := (π.comp M.subtype).codRestrict L' (fun x => x.2)
+  have hρ : Function.Surjective ρ := by
+    intro y
+    obtain ⟨x, hx⟩ := hπ y
+    refine ⟨⟨x, ?_⟩, Subtype.ext hx⟩
+    change π x ∈ L'
+    rw [hx]
+    exact y.2
+  refine ⟨e.toMonoidHom.comp ρ, e.surjective.comp hρ, ?_⟩
+  have hπz : π z = 1 := (QuotientGroup.eq_one_iff z).mpr (Subgroup.mem_zpowers z)
+  have hker : ∀ x : M, (e.toMonoidHom.comp ρ) x = 1 ↔ (x : G) ∈ Subgroup.zpowers z := by
+    intro x
+    change e (ρ x) = 1 ↔ _
+    rw [MulEquiv.map_eq_one_iff, ← QuotientGroup.eq_one_iff (x : G)]
+    exact Subtype.ext_iff
+  ext g
+  constructor
+  · rintro ⟨x, hx, rfl⟩
+    exact (hker x).mp hx
+  · intro hg
+    have hgM : g ∈ M := by
+      change π g ∈ L'
+      have : π g = 1 := (QuotientGroup.eq_one_iff g).mpr hg
+      rw [this]
+      exact one_mem _
+    exact ⟨⟨g, hgM⟩, (hker ⟨g, hgM⟩).mpr hg, rfl⟩
+
+theorem classification [Finite G] (hGW : gorensteinWalterStatement.{u}) :
+    IsPGroup 2 G ∨
+      (∃ (F : Type u) (_ : Field F) (_ : Finite F), ringChar F ≠ 2 ∧
+        ∃ L : Subgroup G, L.Normal ∧ Odd L.index ∧ Nonempty (L ≃* SL(2, F))) ∨
+      (∃ (F : Type u) (_ : Field F) (_ : Finite F), ringChar F ≠ 2 ∧
+        ∃ L : Subgroup G, L.Normal ∧ Odd L.index ∧
+          (∃ φ : L →* PGL2 F, Function.Surjective φ ∧
+            φ.ker.map L.subtype = Subgroup.zpowers z) ∧
+          (∀ P : Sylow 2 L, ∃ k : ℕ, 1 ≤ k ∧
+            Nonempty ((P : Subgroup L) ≃* QuaternionGroup (2 ^ k))) ∧
+          ∃ M : Subgroup G, M.Normal ∧ M ≤ L ∧ Nonempty (M ≃* SL(2, F))) ∨
+      (commutator G = ⊤ ∧ IsSimpleGroup (G ⧸ Subgroup.center G) ∧
+        Nat.card (Subgroup.center G) = 2 ∧
+        Nonempty ((G ⧸ Subgroup.center G) ≃* alternatingGroup (Fin 7))) := by
+  have hN : (Subgroup.zpowers z).Normal := h.normal_zpowers
+  have hr := h.three_le
+  rcases h.gw_trichotomy hGW with hH | ⟨⟨e7⟩⟩ | ⟨K, _, _, hK, L', hL'n, hL'i, hmodel⟩
+  · exact Or.inl (isPGroup_of_isPGroup_quotient _ h.natCard_zpowers hH)
+  · obtain ⟨hcomm, -, hsimple, hcard, hiso⟩ := h.alt7_structure e7
+    exact Or.inr (Or.inr (Or.inr ⟨hcomm, hsimple, hcard, hiso⟩))
+  · have hchar : ringChar K ≠ 2 :=
+      ringChar_ne_two_of_odd_natCard K (odd_natCard_of_isOddPrimePower hK)
+    let π : G →* G ⧸ Subgroup.zpowers z := QuotientGroup.mk' (Subgroup.zpowers z)
+    have hπ : Function.Surjective π := QuotientGroup.mk'_surjective _
+    have hLn : (L'.comap π).Normal := hL'n.comap π
+    have hLi : Odd (L'.comap π).index := by
+      rw [Subgroup.index_comap_of_surjective L' hπ]
+      exact hL'i
+    rcases hmodel with ⟨⟨e⟩⟩ | ⟨⟨e⟩⟩
+    · exact Or.inr (Or.inl ⟨K, inferInstance, inferInstance, hchar, L'.comap π, hLn, hLi,
+        h.exists_mulEquiv_specialLinearGroup hchar L' e⟩)
+    · obtain ⟨φ, hφ, hφker⟩ := exists_hom_of_comap L' e
+      obtain ⟨N, hNn, hNle, ⟨eN⟩⟩ := exists_normal_psl2_core_of_pgl2 L' hL'n hK e
+      refine Or.inr (Or.inr (Or.inl ⟨K, inferInstance, inferInstance, hchar, L'.comap π, hLn,
+        hLi, ⟨φ, hφ, hφker⟩, fun P => ⟨r - 2, by omega, ?_⟩,
+        N.comap π, hNn.comap π, Subgroup.comap_mono hNle,
+        h.exists_mulEquiv_specialLinearGroup hchar N eN⟩))
+      exact h.sylow_equiv_of_odd_index (L'.comap π) hLi P
+
+end QuaternionSetting
+
+theorem quaternion_structure_of_hyps (hGW : gorensteinWalterStatement.{u})
+    {X : Type u} [Group X] [Finite X] (S : Sylow 2 X)
+    (hS : ∃ r : ℕ, 3 ≤ r ∧ Nonempty ((S : Subgroup X) ≃* QuaternionGroup (2 ^ (r - 2))))
+    (hBS : ∀ t ∈ (S : Subgroup X), orderOf t = 2 →
+      (QuotientGroup.mk t : X ⧸ oddCore X) ∈ Subgroup.center (X ⧸ oddCore X)) :
+    ∃ z : X ⧸ oddCore X, orderOf z = 2 ∧ z ∈ Subgroup.center (X ⧸ oddCore X) ∧
+      (∀ t : X ⧸ oddCore X, orderOf t = 2 → t = z) ∧
+      (IsPGroup 2 (X ⧸ oddCore X) ∨
+        (∃ (F : Type u) (_ : Field F) (_ : Finite F), ringChar F ≠ 2 ∧
+          ∃ L : Subgroup (X ⧸ oddCore X), L.Normal ∧ Odd L.index ∧ Nonempty (L ≃* SL(2, F))) ∨
+        (∃ (F : Type u) (_ : Field F) (_ : Finite F), ringChar F ≠ 2 ∧
+          ∃ L : Subgroup (X ⧸ oddCore X), L.Normal ∧ Odd L.index ∧
+            (∃ φ : L →* PGL2 F, Function.Surjective φ ∧
+              φ.ker.map L.subtype = Subgroup.zpowers z) ∧
+            (∀ P : Sylow 2 L, ∃ k : ℕ, 1 ≤ k ∧
+              Nonempty ((P : Subgroup L) ≃* QuaternionGroup (2 ^ k))) ∧
+            ∃ M : Subgroup (X ⧸ oddCore X), M.Normal ∧ M ≤ L ∧ Nonempty (M ≃* SL(2, F))) ∨
+        (commutator (X ⧸ oddCore X) = ⊤ ∧
+          IsSimpleGroup ((X ⧸ oddCore X) ⧸ Subgroup.center (X ⧸ oddCore X)) ∧
+          Nat.card (Subgroup.center (X ⧸ oddCore X)) = 2 ∧
+          Nonempty (((X ⧸ oddCore X) ⧸ Subgroup.center (X ⧸ oddCore X)) ≃*
+            alternatingGroup (Fin 7)))) := by
+  obtain ⟨z, hz2, hzc, hzu⟩ := exists_central_unique_involution S hS hBS
+  obtain ⟨r, hr, ⟨e⟩⟩ := hS
+  have hset : QuaternionSetting (X ⧸ oddCore X) z r :=
+    { three_le := hr
+      orderOf_eq_two := hz2
+      mem_center := hzc
+      eq_of_orderOf_eq_two := hzu
+      sylow_equiv := fun P => sylow_oddCore_quotient_quaternion S e P
+      oddCore_eq_bot := oddCore_quotient_oddCore_eq_bot X }
+  exact ⟨z, hz2, hzc, hzu, hset.classification hGW⟩
+
+end CFSG.ClassicalInvolution.QuaternionStructure

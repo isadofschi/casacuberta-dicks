@@ -1,0 +1,26 @@
+# Lake build output and packages
+.lake/
+
+# Python caches
+__pycache__/
+*.py[cod]
+
+# Output of scripts
+decldeps.tsv
+
+# Editors and operating systems
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+
+# Temporary files
+*.tmp
+*.orig
+*.rej
+
+# Local tool settings
+.claude/

@@ -1,0 +1,290 @@
+/-
+From AxiomMath/CFSG (https://github.com/AxiomMath/CFSG), commit 965a077, file `CFSG/ThirdParty/QiuzhenCFSG/BenderSuzuki/External/Suzuki/VI/proposition_2_9.lean`.
+Copyright the AxiomMath/CFSG authors. Released under Apache 2.0 license as described in the file
+vendor/axiom-cfsg/LICENSE.
+Modified for cd-compact: imports pruned; other changes are marked `-- VENDOR:`.
+-/
+module
+
+public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Isaacs.VII.lemma_7_7
+public import CFSG.ThirdParty.QiuzhenCFSG.BenderSuzuki.External.Suzuki.VI.definition_2_7
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.GroupAction.Defs
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_1
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_3
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_4
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_5
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_6
+public import CFSG.ThirdParty.QiuzhenCFSG.FeitThompson.PFsection1.PFsection1_7_Core
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.CharacterValues
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.ClassFunction
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.Completeness
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.ConjClassFunction
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.Divisibility
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.Orthogonality
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Character.SimpleCriteria
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.Induction
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.Maschke
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.RepEquiv
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.RepMap
+public import CFSG.ThirdParty.QiuzhenCFSG.Theory.Representation.SubrepresentationLattice
+public import Mathlib.Algebra.Algebra.Subalgebra.Pi
+public import Mathlib.Algebra.Central.End
+public import Mathlib.Algebra.Central.Matrix
+public import Mathlib.Algebra.DirectSum.LinearMap
+public import Mathlib.Algebra.Group.Conj
+public import Mathlib.Algebra.Group.ConjFinite
+public import Mathlib.Algebra.Group.Defs
+public import Mathlib.Algebra.Group.Subgroup.Defs
+public import Mathlib.Algebra.Group.Subgroup.Lattice
+public import Mathlib.Algebra.Group.Subgroup.Pointwise
+public import Mathlib.Algebra.Group.TypeTags.Finite
+public import Mathlib.Algebra.Module.NatInt
+public import Mathlib.Algebra.MonoidAlgebra.Basic
+public import Mathlib.Algebra.MonoidAlgebra.MapDomain
+public import Mathlib.Algebra.MonoidAlgebra.Module
+public import Mathlib.Algebra.Notation.Bracket
+public import Mathlib.Algebra.Ring.GeomSum
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Complex.Basic
+public import Mathlib.Analysis.Complex.Polynomial.Basic
+public import Mathlib.Basic.Complex.Basic
+public import Mathlib.Basic.Complex.BigOperators
+public import Mathlib.Basic.Finite.Defs
+public import Mathlib.Combinatorics.Quiver.ReflQuiver
+public import Mathlib.Data.Int.GCD
+public import Mathlib.Data.Nat.Prime.Basic
+public import Mathlib.GroupTheory.Commutator.Basic
+public import Mathlib.GroupTheory.Coset.Card
+public import Mathlib.GroupTheory.FiniteAbelian.Duality
+public import Mathlib.GroupTheory.GroupAction.ConjAct
+public import Mathlib.GroupTheory.GroupAction.FixingSubgroup
+public import Mathlib.GroupTheory.GroupAction.Quotient
+public import Mathlib.GroupTheory.Index
+public import Mathlib.GroupTheory.QuotientGroup.Basic
+public import Mathlib.GroupTheory.SchurZassenhaus
+public import Mathlib.GroupTheory.SemidirectProduct
+public import Mathlib.GroupTheory.Solvable
+public import Mathlib.GroupTheory.Subgroup.Centralizer
+public import Mathlib.LinearAlgebra.Basis.Basic
+public import Mathlib.LinearAlgebra.Basis.Defs
+public import Mathlib.LinearAlgebra.Basis.VectorSpace
+public import Mathlib.LinearAlgebra.Dual.Lemmas
+public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+public import Mathlib.LinearAlgebra.Eigenspace.Minpoly
+public import Mathlib.LinearAlgebra.Eigenspace.Semisimple
+public import Mathlib.LinearAlgebra.FiniteDimensional.Lemmas
+public import Mathlib.LinearAlgebra.FreeModule.Finite.Basic
+public import Mathlib.LinearAlgebra.Matrix.BilinearForm
+public import Mathlib.LinearAlgebra.Matrix.FiniteDimensional
+public import Mathlib.LinearAlgebra.Matrix.Module
+public import Mathlib.LinearAlgebra.Matrix.Permutation
+public import Mathlib.LinearAlgebra.Matrix.ToLin
+public import Mathlib.LinearAlgebra.Matrix.Trace
+public import Mathlib.LinearAlgebra.Trace
+public import Mathlib.NumberTheory.Niven
+public import Mathlib.Order.BourbakiWitt
+public import Mathlib.Order.CompletePartialOrder
+public import Mathlib.RepresentationTheory.Character
+public import Mathlib.RepresentationTheory.FinGroupCharZero
+public import Mathlib.RepresentationTheory.FiniteIndex
+public import Mathlib.RepresentationTheory.Induced
+public import Mathlib.RepresentationTheory.Intertwining
+public import Mathlib.RepresentationTheory.Irreducible
+public import Mathlib.RingTheory.Ideal.Basic
+public import Mathlib.RingTheory.IntegralClosure.Algebra.Basic
+public import Mathlib.RingTheory.PicardGroup
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Eval
+public import Mathlib.RingTheory.Polynomial.Cyclotomic.Roots
+public import Mathlib.RingTheory.RootsOfUnity.Complex
+public import Mathlib.RingTheory.RootsOfUnity.Lemmas
+public import Mathlib.RingTheory.SimpleModule.Basic
+public import Mathlib.RingTheory.SimpleModule.IsAlgClosed
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Mathlib.RingTheory.TotallySplit
+public import Mathlib.SetTheory.Cardinal.NatCard
+public import Mathlib.Tactic.Basic
+import Mathlib.Tactic.Group
+
+namespace CFSG
+end CFSG
+open CFSG
+
+/-!
+# Suzuki VI.(2.9)
+
+Induction preserves values and the stated scalar products for generalized
+characters supported on a trivial-intersection subset.
+-/
+
+noncomputable section
+
+namespace CFSG.BenderSuzuki
+namespace External
+namespace Suzuki
+namespace VI
+
+universe u
+
+open scoped BigOperators
+
+attribute [local instance] Fintype.ofFinite
+
+private lemma sum_eq_sum_subgroup_of_supported_29
+    {G M : Type*} [Group G] [Fintype G] [AddCommMonoid M]
+    (H : Subgroup G) [Fintype H] (f : G → M)
+    (hzero : ∀ g : G, g ∉ H → f g = 0) :
+    (∑ g : G, f g) = ∑ h : H, f h := by
+  classical
+  let s : Finset G := Finset.univ.filter fun g : G => g ∈ H
+  have hs : ∀ g : G, g ∈ s ↔ g ∈ H := by
+    intro g
+    simp [s]
+  have hsub : ∑ g ∈ s, f g = ∑ h : H, f h :=
+    Finset.sum_subtype (s := s) (p := fun g : G => g ∈ H) hs f
+  calc
+    (∑ g : G, f g) = ∑ g : G, if g ∈ H then f g else 0 := by
+      refine Finset.sum_congr rfl ?_
+      intro g _hg
+      by_cases hgH : g ∈ H
+      · simp [hgH]
+      · simp [hgH, hzero g hgH]
+    _ = ∑ g ∈ s, f g := by
+      simpa [s] using
+        (Finset.sum_filter (s := (Finset.univ : Finset G))
+          (p := fun g : G => g ∈ H) f).symm
+    _ = ∑ h : H, f h := hsub
+
+private lemma inducedCF_apply_of_suzuki_ti_ne_one
+    {G : Type u} [Group G] [Finite G]
+    (H : Subgroup G) [Finite H] (K : Set G)
+    (hTI : IsTISubsetRelative H K)
+    {theta : Section1.ClassFunction H}
+    (hthetaClass : Section1.IsClassFunction theta)
+    (hthetaSupport : ∀ h : H, (h : G) ∉ K → theta h = 0)
+    {x : G} (hx : x ∈ K) (hxne : x ≠ 1) :
+    Section1.inducedCF H theta x = theta ⟨x, hTI.1 hx⟩ := by
+  classical
+  let xH : H := ⟨x, hTI.1 hx⟩
+  let f : G → ℂ := fun y =>
+    if hy : y * x * y⁻¹ ∈ H then theta ⟨y * x * y⁻¹, hy⟩ else 0
+  have hzero : ∀ y : G, y ∉ H → f y = 0 := by
+    intro y hyH
+    by_cases hyconjH : y * x * y⁻¹ ∈ H
+    · by_cases hyconjK : y * x * y⁻¹ ∈ K
+      · obtain ⟨h, hh⟩ := hTI.2.2.1 hx hyconjK ⟨y, rfl⟩
+        have hc : (h : G)⁻¹ * y ∈ Subgroup.centralizer ({x} : Set G) := by
+          rw [Subgroup.mem_centralizer_iff]
+          intro a ha
+          have ha_eq : a = x := by simpa using ha
+          subst a
+          calc
+            x * ((h : G)⁻¹ * y) =
+                (h : G)⁻¹ * ((h : G) * x * (h : G)⁻¹) * y := by group
+            _ = (h : G)⁻¹ * (y * x * y⁻¹) * y := by rw [hh]
+            _ = ((h : G)⁻¹ * y) * x := by group
+        have hcH : (h : G)⁻¹ * y ∈ H :=
+          hTI.2.2.2 x hx hxne hc
+        have hyH' : y ∈ H := by
+          have := H.mul_mem h.property hcH
+          simpa using this
+        exact False.elim (hyH hyH')
+      · have hvanish :
+            theta ⟨y * x * y⁻¹, hyconjH⟩ = 0 :=
+          hthetaSupport ⟨y * x * y⁻¹, hyconjH⟩ hyconjK
+        simp [f, hyconjH, hvanish]
+    · simp [f, hyconjH]
+  have hconst : ∀ y : H, f y = theta xH := by
+    intro y
+    have hyconjH : (y : G) * x * (y : G)⁻¹ ∈ H :=
+      H.mul_mem (H.mul_mem y.property xH.property) (H.inv_mem y.property)
+    have hsub :
+        (⟨(y : G) * x * (y : G)⁻¹, hyconjH⟩ : H) =
+          y * xH * y⁻¹ := by
+      ext
+      rfl
+    have hclass :
+        theta ⟨(y : G) * x * (y : G)⁻¹, hyconjH⟩ = theta xH := by
+      simpa [hsub] using hthetaClass y xH
+    simp [f, hyconjH, hclass]
+  have hsum : (∑ y : G, f y) = ∑ y : H, f y :=
+    sum_eq_sum_subgroup_of_supported_29 H f hzero
+  have hsumConst : (∑ y : H, f y) = (Nat.card H : ℂ) * theta xH := by
+    simp [hconst, Finset.card_univ]
+  have hcardH : (Nat.card H : ℂ) ≠ 0 := by
+    exact_mod_cast (Nat.card_pos (α := H)).ne'
+  unfold Section1.inducedCF Section1.inducedClassFunction
+  change (Nat.card H : ℂ)⁻¹ * (∑ y : G, f y) = theta xH
+  rw [hsum, hsumConst]
+  field_simp [hcardH]
+
+/-- Suzuki, *Group Theory II*, Chapter 6, (2.9). -/
+public theorem suzuki_ch6_proposition_2_9
+    {G : Type u} [Group G] [Finite G]
+    (H : Subgroup G) [Finite H] (K : Set G)
+    (hTI : IsTISubsetRelative H K)
+    (theta : Section1.ClassFunction H)
+    (hthetaVirtual : Theory.Character.IsVirtualCharacter theta)
+    (hthetaSupport : ∀ h : H, (h : G) ∉ K → theta h = 0) :
+    (∀ (x : G) (hx : x ∈ K), x ≠ 1 →
+      Section1.inducedCF H theta x = theta ⟨x, hTI.1 hx⟩) ∧
+    Section1.scalarProduct G (Section1.inducedCF H theta)
+        (Section1.principalCharacter G) =
+      Section1.scalarProduct H theta (Section1.principalCharacter H) ∧
+    (theta 1 = 0 →
+      ∀ phi : Section1.ClassFunction H,
+        Theory.Character.IsVirtualCharacter phi →
+        (∀ h : H, (h : G) ∉ K → phi h = 0) →
+        Section1.scalarProduct G (Section1.inducedCF H theta)
+            (Section1.inducedCF H phi) =
+          Section1.scalarProduct H theta phi) := by
+  classical
+  have hthetaClass : Section1.IsClassFunction theta :=
+    Section1.isVirtualCharacter_isClassFunction hthetaVirtual
+  refine ⟨?_, ?_, ?_⟩
+  · intro x hx hxne
+    exact inducedCF_apply_of_suzuki_ti_ne_one
+      H K hTI hthetaClass hthetaSupport hx hxne
+  · have hprincipalClass :
+        Section1.IsClassFunction (Section1.principalCharacter G) := by
+      intro x g
+      rfl
+    have hprincipalRestriction :
+        Section1.subgroupRestriction H (Section1.principalCharacter G) =
+          Section1.principalCharacter H := by
+      ext h
+      rfl
+    rw [Section1.inducedClassFunction_frobenius_general
+      H theta (Section1.principalCharacter G) hprincipalClass,
+      hprincipalRestriction]
+  · intro hthetaOne phi hphiVirtual hphiSupport
+    have hphiClass : Section1.IsClassFunction phi :=
+      Section1.isVirtualCharacter_isClassFunction hphiVirtual
+    rw [Section1.inducedClassFunction_frobenius_general
+      H theta (Section1.inducedCF H phi)
+        (Section1.inducedCF_isClassFunction H phi)]
+    unfold Section1.scalarProduct Section1.subgroupRestriction
+    congr 1
+    refine Finset.sum_congr rfl ?_
+    intro h _hh
+    by_cases hhK : (h : G) ∈ K
+    · by_cases hhOne : h = 1
+      · subst h
+        simp [hthetaOne]
+      · have hhOneG : (h : G) ≠ 1 := by
+          intro hh
+          apply hhOne
+          apply Subtype.ext
+          simpa using hh
+        have happ := inducedCF_apply_of_suzuki_ti_ne_one
+          H K hTI hphiClass hphiSupport hhK hhOneG
+        have hsub : (⟨(h : G), hTI.1 hhK⟩ : H) = h := by
+          ext
+          rfl
+        simpa [hsub] using congrArg (fun z => theta h * star z) happ
+    · have hthetaZero : theta h = 0 := hthetaSupport h hhK
+      simp [hthetaZero]
+
+end VI
+end Suzuki
+end External
+end CFSG.BenderSuzuki

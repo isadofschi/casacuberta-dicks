@@ -1,0 +1,250 @@
+/-
+Copyright (c) 2026 Iván Sadofschi Costa. All rights reserved.
+Released under Apache 2.0 license as described in the file LICENSE.
+Authors: Iván Sadofschi Costa, Claude (Anthropic)
+-/
+import Mathlib
+import CDCompact.Shared.GroupTheory.SubgroupConj
+import CDCompact.Shared.GroupTheory.Solvable
+
+/-!
+# Elementary facts about subgroups
+
+* `Subgroup.ne_bot_of_one_lt_card`;
+* `Subgroup.index_eq_card_of_inf_eq_bot_of_sup_eq_top`: for a normal complement `L` of `A`,
+  `[G : L] = |A|`; `Subgroup.index_eq_mul_index_of_card_eq_mul_card`: `|Y| = r |X|` gives
+  `[G : X] = r [G : Y]`;
+* `Subgroup.mem_normalizer_sup`, `Subgroup.normal_subgroupOf_zpowers_sup`: normalizers and joins;
+* elements of given order (Cauchy): `Subgroup.exists_mem_orderOf_eq_of_prime_dvd_card`,
+  `Subgroup.exists_mem_orderOf_eq_two_of_even_card`, `Subgroup.exists_mem_prime_orderOf_of_ne_bot`,
+  `Subgroup.zpowers_ne_bot_of_prime_orderOf`, and
+  `Subgroup.eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two`;
+* `orderOf_conj`: conjugate elements have the same order;
+* conjugation: `Subgroup.card_normalizer_conjugateBy`, `index_normalizer_conjugateBy`, and
+  `conjugateBy_derivedSeriesIn` (an element normalizing `P` normalizes its derived series);
+* `Subgroup.exists_lt_lt_sup_eq_of_forall_zpowers_ne`: a nontrivial non-cyclic finite subgroup is
+  the join of two proper subgroups;
+* `Subgroup.mem_centralizer_image_iff`: `x` centralizes `ρ(L)` iff it commutes with each `ρ g`;
+* `Subgroup.exists_le_relIndex_prime`: a proper normal subgroup of a finite group lies in a
+  subgroup of prime relative index (Cauchy in the quotient).
+-/
+
+/-- Conjugate elements have the same order. -/
+theorem orderOf_conj {G : Type*} [Group G] (g x : G) : orderOf (g * x * g⁻¹) = orderOf x := by
+  have := orderOf_injective (MulAut.conj g).toMonoidHom (MulAut.conj g).injective x
+  simpa [MulAut.conj_apply] using this
+
+namespace Subgroup
+
+variable {G : Type*} [Group G]
+
+theorem ne_bot_of_one_lt_card {H : Subgroup G} (h : 1 < Nat.card H) : H ≠ ⊥ := by
+  rintro rfl
+  rw [card_bot] at h
+  exact lt_irrefl _ h
+
+/-- If `L` is normal, `L ⊓ A = ⊥` and `L ⊔ A = ⊤`, then `[G : L] = |A|`. -/
+theorem index_eq_card_of_inf_eq_bot_of_sup_eq_top {L A : Subgroup G} [L.Normal]
+    (hinf : L ⊓ A = ⊥) (hsup : L ⊔ A = ⊤) : L.index = Nat.card A := by
+  have h2 : L.relIndex A = L.index := by
+    rw [← relIndex_sup_right, sup_comm, hsup, relIndex_top_right]
+  have h3 := relIndex_mul_card L A
+  rw [hinf, card_bot, mul_one] at h3
+  rw [← h2, h3]
+
+theorem index_eq_mul_index_of_card_eq_mul_card [Finite G] {X Y : Subgroup G} {r : ℕ}
+    (h : Nat.card Y = r * Nat.card X) : X.index = r * Y.index := by
+  have h1 := card_mul_index X
+  have h2 := card_mul_index Y
+  have hpos : 0 < Nat.card X := Nat.card_pos
+  rw [h] at h2
+  have : Nat.card X * X.index = Nat.card X * (r * Y.index) := by
+    rw [h1, ← h2]; ring
+  exact Nat.eq_of_mul_eq_mul_left hpos this
+
+theorem mem_normalizer_sup {g : G} {H K : Subgroup G} (hH : g ∈ normalizer (H : Set G))
+    (hK : g ∈ normalizer (K : Set G)) : g ∈ normalizer ((H ⊔ K : Subgroup G) : Set G) :=
+  Subgroup.mem_normalizer_of_conjugateBy_eq (show Subgroup.conjugateBy g (H ⊔ K) = H ⊔ K by
+    rw [Subgroup.conjugateBy_sup, Subgroup.conjugateBy_eq_of_mem_normalizer hH,
+      Subgroup.conjugateBy_eq_of_mem_normalizer hK])
+
+/-- If `c` normalizes `L`, then `L` is normal in `⟨c⟩ L`. -/
+theorem normal_subgroupOf_zpowers_sup (L : Subgroup G) {c : G}
+    (hc : c ∈ normalizer (L : Set G)) : (L.subgroupOf (zpowers c ⊔ L)).Normal := by
+  have hle : zpowers c ⊔ L ≤ normalizer (L : Set G) :=
+    sup_le (zpowers_le.mpr hc) le_normalizer
+  constructor
+  rintro ⟨n, hn⟩ hnL ⟨g, hg⟩
+  rw [mem_subgroupOf] at hnL ⊢
+  exact (mem_normalizer_iff.mp (hle hg) n).mp hnL
+
+/-! ### Elements of prime order -/
+
+/-- **Cauchy's theorem** for a subgroup. -/
+theorem exists_mem_orderOf_eq_of_prime_dvd_card [Finite G] (H : Subgroup G) {p : ℕ}
+    (hp : p.Prime) (hd : p ∣ Nat.card H) : ∃ x ∈ H, orderOf x = p := by
+  have := Fact.mk hp
+  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := H) p hd
+  exact ⟨x, x.2, by rw [orderOf_coe, hx]⟩
+
+theorem exists_mem_orderOf_eq_two_of_even_card [Finite G] (H : Subgroup G)
+    (h : Even (Nat.card H)) : ∃ x ∈ H, orderOf x = 2 :=
+  exists_mem_orderOf_eq_of_prime_dvd_card H Nat.prime_two (even_iff_two_dvd.mp h)
+
+theorem exists_mem_prime_orderOf_of_ne_bot [Finite G] {H : Subgroup G} (hH : H ≠ ⊥) :
+    ∃ x ∈ H, (orderOf x).Prime := by
+  have h1 : Nat.card H ≠ 1 := fun h => hH (card_eq_one.mp h)
+  obtain ⟨p, hp, hd⟩ := Nat.exists_prime_and_dvd h1
+  obtain ⟨x, hx, hxo⟩ := exists_mem_orderOf_eq_of_prime_dvd_card H hp hd
+  exact ⟨x, hx, hxo ▸ hp⟩
+
+theorem zpowers_ne_bot_of_prime_orderOf {x : G} (h : (orderOf x).Prime) : zpowers x ≠ ⊥ := by
+  intro h'
+  rw [zpowers_eq_bot] at h'
+  rw [h', orderOf_one] at h
+  exact Nat.not_prime_one h
+
+/-- The elements of the subgroup generated by an involution `x` are `1` and `x`. -/
+theorem eq_one_or_eq_of_mem_zpowers_of_orderOf_eq_two {x y : G} (hx : orderOf x = 2)
+    (hy : y ∈ zpowers x) : y = 1 ∨ y = x := by
+  classical
+  have hfin : IsOfFinOrder x := orderOf_pos_iff.mp (by rw [hx]; norm_num)
+  rw [hfin.mem_zpowers_iff_mem_range_orderOf, hx] at hy
+  simp only [Finset.mem_image, Finset.mem_range] at hy
+  obtain ⟨i, hi, rfl⟩ := hy
+  interval_cases i
+  · left; exact pow_zero x
+  · right; exact pow_one x
+
+end Subgroup
+
+namespace Subgroup
+
+variable {G : Type*} [Group G]
+
+theorem card_normalizer_conjugateBy (g : G) (K : _root_.Subgroup G) :
+    Nat.card (_root_.Subgroup.normalizer ((conjugateBy g K : _root_.Subgroup G) : Set G)) =
+      Nat.card (_root_.Subgroup.normalizer (K : Set G)) := by
+  rw [normalizer_conjugateBy, card_conjugateBy]
+
+theorem index_normalizer_conjugateBy [Finite G] (g : G) (K : _root_.Subgroup G) :
+    (_root_.Subgroup.normalizer ((conjugateBy g K : _root_.Subgroup G) : Set G)).index =
+      (_root_.Subgroup.normalizer (K : Set G)).index := by
+  have h1 := (_root_.Subgroup.normalizer ((conjugateBy g K : _root_.Subgroup G) : Set G)).card_mul_index
+  have h2 := (_root_.Subgroup.normalizer (K : Set G)).card_mul_index
+  rw [card_normalizer_conjugateBy] at h1
+  exact Nat.eq_of_mul_eq_mul_left Nat.card_pos (h1.trans h2.symm)
+
+/-- An element normalizing `P` normalizes every term of its derived series. -/
+theorem conjugateBy_derivedSeriesIn {P : _root_.Subgroup G} {n : G}
+    (hn : n ∈ _root_.Subgroup.normalizer (P : Set G)) (m : ℕ) :
+    conjugateBy n (P.derivedSeriesIn m) = P.derivedSeriesIn m := by
+  induction m with
+  | zero => exact mem_normalizer_iff_conjugateBy_eq.mp hn
+  | succ m ih => rw [_root_.Subgroup.derivedSeriesIn_succ, conjugateBy_commutator, ih]
+
+end Subgroup
+
+namespace Subgroup
+
+variable {G : Type*} [Group G]
+
+/-- A nontrivial finite subgroup that is not cyclic is the join of two proper subgroups. -/
+theorem exists_lt_lt_sup_eq_of_forall_zpowers_ne [Finite G] {H : Subgroup G}
+    (hcyc : ∀ g ∈ H, Subgroup.zpowers g ≠ H) (hne : H ≠ ⊥) :
+    ∃ M M' : Subgroup G, M < H ∧ M' < H ∧ M ⊔ M' = H := by
+  have : Finite (Subgroup G) :=
+    Finite.of_injective (fun H : Subgroup G => (H : Set G)) SetLike.coe_injective
+  obtain ⟨M, hM⟩ := Set.Finite.exists_maximal (Set.toFinite {M : Subgroup G | M < H})
+    ⟨⊥, bot_lt_iff_ne_bot.mpr hne⟩
+  have hMH : M < H := hM.prop
+  obtain ⟨g, hgH, hgM⟩ := IsConcreteLE.exists_of_lt hMH
+  have hz : Subgroup.zpowers g < H :=
+    lt_of_le_of_ne ((Subgroup.zpowers_le).mpr hgH) (hcyc g hgH)
+  refine ⟨M, Subgroup.zpowers g, hMH, hz, ?_⟩
+  have hle : M ⊔ Subgroup.zpowers g ≤ H := sup_le hMH.le hz.le
+  by_contra hne'
+  have hlt : M ⊔ Subgroup.zpowers g < H := lt_of_le_of_ne hle hne'
+  have := hM.2 hlt le_sup_left
+  exact hgM (this (le_sup_right (a := M) (Subgroup.mem_zpowers g)))
+
+/-- `x` centralizes `ρ(L)` iff it commutes with every `ρ g`, `g ∈ L`. -/
+theorem mem_centralizer_image_iff {H : Type*} [Group H] (ρ : G →* H) (L : Subgroup G) (x : H) :
+    x ∈ centralizer (ρ '' (L : Set G)) ↔ ∀ g ∈ L, Commute x (ρ g) := by
+  rw [mem_centralizer_iff]
+  constructor
+  · intro h g hg; exact (h (ρ g) ⟨g, hg, rfl⟩).symm
+  · rintro h _ ⟨g, hg, rfl⟩; exact (h g hg).symm
+
+end Subgroup
+
+/-! ### The subgroup of odd order and index two in a subgroup -/
+
+namespace Subgroup
+
+variable {G : Type*} [Group G]
+
+/-- In `D ⊇ T` with `|D| = 2|T|` and `|T|` odd, `T` is the only subgroup of `D` of order `|T|`. -/
+theorem eq_of_le_of_card_eq_of_card_eq_two_mul [Finite G] {D T S : Subgroup G} (hTle : T ≤ D)
+    (hcard : Nat.card D = 2 * Nat.card T) (hodd : Odd (Nat.card T)) (hSle : S ≤ D)
+    (hS : Nat.card S = Nat.card T) : S = T := by
+  have hidx : (T.subgroupOf D).index = 2 := by
+    have h1 := (T.subgroupOf D).card_mul_index
+    have h2 : Nat.card (T.subgroupOf D) = Nat.card T :=
+      Nat.card_congr (subgroupOfEquivOfLe hTle).toEquiv
+    rw [h2, hcard] at h1
+    have hpos : 0 < Nat.card T := Nat.card_pos
+    exact Nat.eq_of_mul_eq_mul_left hpos (h1.trans (mul_comm _ _))
+  have hle : S ≤ T := by
+    intro s hs
+    have hsq : s * s ∈ T := by
+      have := mul_self_mem_of_index_two hidx ⟨s, hSle hs⟩
+      exact mem_subgroupOf.mp this
+    have hodd_s : Odd (orderOf s) := Odd.of_dvd_nat hodd (hS ▸ orderOf_dvd_natCard S hs)
+    obtain ⟨k, hk⟩ := hodd_s
+    have hpow : s = (s * s) ^ (k + 1) := by
+      have e1 : s = s ^ (orderOf s + 1) := by rw [pow_succ, pow_orderOf_eq_one, one_mul]
+      have e2 : orderOf s + 1 = 2 * (k + 1) := by omega
+      rw [← pow_two, ← pow_mul, ← e2]
+      exact e1
+    rw [hpow]
+    exact T.pow_mem hsq _
+  exact eq_of_le_of_card_ge hle (hS ▸ le_rfl)
+
+/-- In `D ⊇ T` with `|D| = 2|T|` and `|T|` odd: if `a₀ T a₀⁻¹ ≤ a D a⁻¹`, then
+`a₀ T a₀⁻¹ = a T a⁻¹`. -/
+theorem conjugateBy_eq_of_conjugateBy_le_of_card_eq_two_mul [Finite G] {D T : Subgroup G}
+    (hTle : T ≤ D) (hcard : Nat.card D = 2 * Nat.card T) (hodd : Odd (Nat.card T)) (a a₀ : G)
+    (h : conjugateBy a₀ T ≤ conjugateBy a D) : conjugateBy a₀ T = conjugateBy a T := by
+  have hS : conjugateBy (a⁻¹ * a₀) T ≤ D := by
+    rw [conjugateBy_mul]
+    have := map_mono (f := (MulAut.conj a⁻¹).toMonoidHom) h
+    refine this.trans (le_of_eq ?_)
+    show conjugateBy a⁻¹ (conjugateBy a D) = D
+    rw [← conjugateBy_mul, inv_mul_cancel, conjugateBy_one]
+  have hc : Nat.card (conjugateBy (a⁻¹ * a₀) T) = Nat.card T := card_conjugateBy _ _
+  have := eq_of_le_of_card_eq_of_card_eq_two_mul hTle hcard hodd hS hc
+  calc conjugateBy a₀ T = conjugateBy (a * (a⁻¹ * a₀)) T := by rw [mul_inv_cancel_left]
+    _ = conjugateBy a (conjugateBy (a⁻¹ * a₀) T) := conjugateBy_mul _ _ _
+    _ = conjugateBy a T := by rw [this]
+
+/-- **Cauchy**: a proper normal subgroup lies in a subgroup of prime relative index. -/
+theorem exists_le_relIndex_prime [Finite G] (L : _root_.Subgroup G) [L.Normal] (hL : L ≠ ⊤) :
+    ∃ G' : _root_.Subgroup G, L ≤ G' ∧ (L.relIndex G').Prime := by
+  have hnt : Nontrivial (G ⧸ L) := QuotientGroup.nontrivial_iff.mpr hL
+  obtain ⟨ℓ, hℓ, hdvd⟩ := Nat.exists_prime_and_dvd (Finite.one_lt_card (α := G ⧸ L)).ne'
+  haveI : Fact ℓ.Prime := ⟨hℓ⟩
+  obtain ⟨x, hx⟩ := exists_prime_orderOf_dvd_card' (G := G ⧸ L) ℓ hdvd
+  refine ⟨(_root_.Subgroup.zpowers x).comap (QuotientGroup.mk' L), ?_, ?_⟩
+  · intro g hg
+    have h1 : (QuotientGroup.mk' L) g = 1 := (QuotientGroup.eq_one_iff g).mpr hg
+    rw [_root_.Subgroup.mem_comap, h1]
+    exact _root_.Subgroup.one_mem _
+  · have h := _root_.Subgroup.relIndex_ker ((_root_.Subgroup.zpowers x).comap (QuotientGroup.mk' L))
+      (QuotientGroup.mk' L)
+    rw [QuotientGroup.ker_mk'] at h
+    rw [h, _root_.Subgroup.map_comap_eq_self_of_surjective (QuotientGroup.mk'_surjective L),
+      Nat.card_zpowers, hx]
+    exact hℓ
+
+end Subgroup

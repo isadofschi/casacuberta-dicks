@@ -1,0 +1,171 @@
+/-
+From AxiomMath/CFSG (https://github.com/AxiomMath/CFSG), commit 965a077, file `CFSG/CharacterTheory/Burnside/IntegralTraceScalar.lean`.
+Copyright the AxiomMath/CFSG authors. Released under Apache 2.0 license as described in the file
+vendor/axiom-cfsg/LICENSE.
+Modified for cd-compact: imports pruned; other changes are marked `-- VENDOR:`.
+-/
+module
+
+public import CFSG.CharacterTheory.Burnside.FiniteOrderTrace
+public import Mathlib.Algebra.Order.Floor.Extended
+public import Mathlib.Algebra.Order.Interval.Basic
+public import Mathlib.Analysis.CStarAlgebra.Classes
+public import Mathlib.Analysis.Complex.UpperHalfPlane.Basic
+public import Mathlib.Analysis.Convex.StrictCombination
+public import Mathlib.Analysis.InnerProductSpace.OfNorm
+public import Mathlib.Analysis.SpecialFunctions.Bernstein
+public import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+public import Mathlib.Analysis.SpecialFunctions.Trigonometric.DerivHyp
+public import Mathlib.Combinatorics.Enumerative.DyckWord
+public import Mathlib.Combinatorics.SimpleGraph.Triangle.Removal
+public import Mathlib.Data.NNRat.Floor
+public import Mathlib.Data.Nat.Choose.Multinomial
+public import Mathlib.Geometry.Euclidean.Altitude
+public import Mathlib.LinearAlgebra.Eigenspace.Charpoly
+public import Mathlib.LinearAlgebra.Semisimple
+public import Mathlib.NumberTheory.Chebyshev
+public import Mathlib.NumberTheory.Height.NumberField
+public import Mathlib.NumberTheory.Height.Projectivization
+public import Mathlib.NumberTheory.LucasLehmer
+public import Mathlib.NumberTheory.SelbergSieve
+public import Mathlib.RingTheory.Radical.NatInt
+public import Mathlib.RingTheory.SimpleRing.Principal
+public import Mathlib.RingTheory.WittVector.IsPoly
+public import Mathlib.Tactic.ENatToNat
+public import Mathlib.Tactic.Echelon.Zsqrtd
+public import Mathlib.Tactic.NormNum.Irrational
+public import Mathlib.Tactic.NormNum.IsCoprime
+public import Mathlib.Tactic.NormNum.IsSquare
+public import Mathlib.Tactic.NormNum.LegendreSymbol
+public import Mathlib.Tactic.NormNum.ModEq
+public import Mathlib.Tactic.NormNum.NatFib
+public import Mathlib.Tactic.NormNum.NatLog
+public import Mathlib.Tactic.NormNum.NatSqrt
+public import Mathlib.Tactic.NormNum.Ordinal
+public import Mathlib.Tactic.NormNum.Parity
+public import Mathlib.Tactic.NormNum.Prime
+public import Mathlib.Tactic.NormNum.RealSqrt
+public import Mathlib.Tactic.Polynomial.Basic
+public import Mathlib.Tactic.ReduceModChar
+public import Mathlib.Topology.Sheaves.Init
+
+public section
+
+namespace CFSG
+
+namespace Burnside
+
+theorem Module.End.eq_smul_one_of_pow_eq_one_of_isIntegral_trace_div_finrank
+    {V : Type*} [AddCommGroup V] [Module ℂ V] [FiniteDimensional ℂ V] [Nontrivial V]
+    (f : Module.End ℂ V) {n : ℕ} (hn : 0 < n) (hpow : f ^ n = 1)
+    (htrace0 : LinearMap.trace ℂ V f / (Module.finrank ℂ V : ℂ) ≠ 0)
+    (htraceint :
+      IsIntegral ℤ (LinearMap.trace ℂ V f / (Module.finrank ℂ V : ℂ))) :
+    f = (LinearMap.trace ℂ V f / (Module.finrank ℂ V : ℂ)) • 1 := by
+  classical
+  let s : Multiset ℂ := (LinearMap.charpoly f).roots
+  have hfinrank : 0 < Module.finrank ℂ V := Module.finrank_pos
+  have hcard : s.card = Module.finrank ℂ V := by
+    dsimp [s]
+    rw [IsAlgClosed.card_roots_eq_natDegree, LinearMap.charpoly_natDegree]
+  have hroot_pow : ∀ z ∈ s, z ^ n = 1 := by
+    intro z hz
+    have heig : f.HasEigenvalue z :=
+      (Module.End.hasEigenvalue_iff_isRoot_charpoly f z).2
+        (Polynomial.isRoot_of_mem_roots hz)
+    obtain ⟨v, hv⟩ := heig.exists_hasEigenvector
+    have hvpow := hv.pow_apply n
+    rw [hpow, Module.End.one_apply] at hvpow
+    have hzsmul : (z ^ n - 1) • v = 0 := by
+      rw [sub_smul, one_smul, ← hvpow, sub_self]
+    rcases smul_eq_zero.mp hzsmul with hz | hvzero
+    · exact sub_eq_zero.mp hz
+    · exact (hv.2 hvzero).elim
+  have htrace_sum : LinearMap.trace ℂ V f = s.sum := by
+    simpa [s] using
+      (Module.End.trace_eq_sum_roots_charpoly_of_splits
+        (f := f) (IsAlgClosed.splits (LinearMap.charpoly f)))
+  let T : Set ℂ := ↑s.toFinset
+  have hTfinite : T.Finite := by
+    simp [T]
+  let : Fintype T := hTfinite.fintype
+  have hTint : ∀ z ∈ T, IsIntegral ℚ z := by
+    intro z hz
+    apply IsIntegral.of_pow hn
+    rw [hroot_pow z (by simpa [T] using hz)]
+    exact isIntegral_one
+  let K : IntermediateField ℚ ℂ := IntermediateField.adjoin ℚ T
+  let : FiniteDimensional ℚ K := by
+    dsimp only [K]
+    exact IntermediateField.finiteDimensional_adjoin hTint
+  let : NumberField K := NumberField.of_module_finite ℚ K
+  let rootsK : Multiset K := s.attach.map fun z =>
+    ⟨z.1, IntermediateField.mem_adjoin_of_mem ℚ
+      (show z.1 ∈ T by simpa [T] using z.2)⟩
+  have hcoe_rootsK : Multiset.map (fun z : K => (z : ℂ)) rootsK = s := by
+    simp [rootsK, Multiset.attach_map_val]
+  let x : K := rootsK.sum / (Module.finrank ℂ V : K)
+  have hxcoe : (x : ℂ) =
+      LinearMap.trace ℂ V f / (Module.finrank ℂ V : ℂ) := by
+    dsimp only [x]
+    change ((rootsK.sum : K) : ℂ) / (((Module.finrank ℂ V : K) : ℂ)) =
+      LinearMap.trace ℂ V f / (Module.finrank ℂ V : ℂ)
+    have hsumcoe : ((rootsK.sum : K) : ℂ) = s.sum := by
+      rw [← hcoe_rootsK]
+      simp
+    rw [hsumcoe, ← htrace_sum]
+    norm_cast
+  have hx0 : x ≠ 0 := by
+    intro hx
+    apply htrace0
+    rw [← hxcoe, hx]
+    rfl
+  have hxint : IsIntegral ℤ x := by
+    apply IntermediateField.coe_isIntegral_iff.mp
+    rwa [hxcoe]
+  have hrootK_pow : ∀ z ∈ rootsK, z ^ n = 1 := by
+    intro z hz
+    rcases Multiset.mem_map.mp hz with ⟨a, ha, rfl⟩
+    apply Subtype.ext
+    exact hroot_pow a.1 a.2
+  have hemb : ∀ φ : K →+* ℂ, ‖φ x‖ ≤ 1 := by
+    intro φ
+    let rootsφ : Multiset ℂ := rootsK.map φ
+    have hnormφ : ∀ z ∈ rootsφ, ‖z‖ = 1 := by
+      intro z hz
+      rcases Multiset.mem_map.mp hz with ⟨a, ha, rfl⟩
+      apply Complex.norm_eq_one_of_pow_eq_one
+      · rw [← map_pow, hrootK_pow a ha, map_one]
+      · exact hn.ne'
+    have hsum_le : ‖rootsφ.sum‖ ≤ (Module.finrank ℂ V : ℝ) := by
+      have hmapnorm : rootsφ.map (fun z => ‖z‖) =
+          Multiset.replicate rootsφ.card (1 : ℝ) := by
+        have h := Multiset.eq_replicate_of_mem
+          (s := rootsφ.map (fun z => ‖z‖)) (a := (1 : ℝ)) (by
+            intro r hr
+            obtain ⟨z, hz, hrz⟩ := Multiset.mem_map.mp hr
+            subst r
+            exact hnormφ z hz)
+        simpa using h
+      calc
+        ‖rootsφ.sum‖ ≤ (rootsφ.map fun z => ‖z‖).sum := norm_multiset_sum_le rootsφ
+        _ = (rootsφ.card : ℝ) := by rw [hmapnorm]; simp
+        _ = (Module.finrank ℂ V : ℝ) := by simp [rootsφ, rootsK, hcard]
+    have hφx : φ x = rootsφ.sum / (Module.finrank ℂ V : ℂ) := by
+      simp [x, rootsφ, map_multiset_sum]
+    rw [hφx, norm_div, Complex.norm_natCast]
+    have hdpos : 0 < (Module.finrank ℂ V : ℝ) := by exact_mod_cast hfinrank
+    exact (div_le_one₀ hdpos).mpr hsum_le
+  obtain ⟨m, hm, hxm⟩ :=
+    NumberField.Embeddings.pow_eq_one_of_norm_le_one K ℂ hx0 hxint hemb
+  apply Module.End.eq_smul_one_of_pow_eq_one_of_trace_div_finrank_pow_eq_one
+    f hn hpow hm
+  calc
+    (LinearMap.trace ℂ V f / (Module.finrank ℂ V : ℂ)) ^ m =
+        ((x ^ m : K) : ℂ) := by rw [← hxcoe]; rfl
+    _ = ((1 : K) : ℂ) := congrArg (fun y : K => (y : ℂ)) hxm
+    _ = 1 := rfl
+
+end Burnside
+
+end CFSG

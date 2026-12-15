@@ -1,0 +1,60 @@
+/-
+From AxiomMath/CFSG (https://github.com/AxiomMath/CFSG), commit 965a077, file `Certificates/Certificate78.lean`.
+Copyright the AxiomMath/CFSG authors. Released under Apache 2.0 license as described in the file
+vendor/axiom-cfsg/LICENSE.
+Modified for cd-compact: imports pruned; other changes are marked `-- VENDOR:`.
+-/
+module
+
+public import CFSG.Blueprint.ChevalleyRoots
+public import CFSG.LieType.Steinberg.Adjoint.CertE7Data
+public import CFSG.LieType.Steinberg.Adjoint.CertInputs
+public import Mathlib
+public import Mathlib.Data.Nat.Digits.Defs
+
+public section
+
+open CFSG CFSG.LieType CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Adjoint
+
+namespace CertificateChecks.Batch78
+
+open CFSG CFSG.LieType CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Adjoint
+
+private theorem e7AdjData_checkPairs_0 : e7AdjData.checkPairsRange 0 18 = true := by
+  decide +kernel
+
+private theorem e7AdjData_checkPairs_1 : e7AdjData.checkPairsRange 18 18 = true := by
+  decide +kernel
+
+private theorem e7AdjData_checkPairs_2 : e7AdjData.checkPairsRange 36 18 = true := by
+  decide +kernel
+
+private theorem e7AdjData_checkPairs_3 : e7AdjData.checkPairsRange 54 18 = true := by
+  decide +kernel
+
+private theorem e7AdjData_checkPairs_4 : e7AdjData.checkPairsRange 72 18 = true := by
+  decide +kernel
+
+private theorem e7AdjData_checkPairs_5 : e7AdjData.checkPairsRange 90 18 = true := by
+  decide +kernel
+
+private theorem e7AdjData_checkPairs_6 : e7AdjData.checkPairsRange 108 18 = true := by
+  decide +kernel
+
+end CertificateChecks.Batch78
+
+namespace Certificates
+
+open CertificateChecks
+
+open CFSG CFSG.LieType CFSG.LieType.Steinberg CFSG.LieType.Steinberg.Adjoint in
+theorem certificate78 : (e7AdjData.checkPairsRange 0 18 = true)
+    ∧ (e7AdjData.checkPairsRange 18 18 = true)
+    ∧ (e7AdjData.checkPairsRange 36 18 = true)
+    ∧ (e7AdjData.checkPairsRange 54 18 = true)
+    ∧ (e7AdjData.checkPairsRange 72 18 = true)
+    ∧ (e7AdjData.checkPairsRange 90 18 = true)
+    ∧ (e7AdjData.checkPairsRange 108 18 = true) := by
+  exact ⟨CertificateChecks.Batch78.e7AdjData_checkPairs_0, CertificateChecks.Batch78.e7AdjData_checkPairs_1, CertificateChecks.Batch78.e7AdjData_checkPairs_2, CertificateChecks.Batch78.e7AdjData_checkPairs_3, CertificateChecks.Batch78.e7AdjData_checkPairs_4, CertificateChecks.Batch78.e7AdjData_checkPairs_5, CertificateChecks.Batch78.e7AdjData_checkPairs_6⟩
+
+end Certificates
