@@ -28,7 +28,7 @@ The only hypothesis is the classification of the finite simple groups
 
 ## References
 
-* [SC26] I. Sadofschi Costa, *The Casacuberta–Dicks conjecture*, preprint, 2026.
+* [SC26] I. Sadofschi Costa, *The Casacuberta–Dicks conjecture*, arXiv:2612.25001.
 * [BIKM] L. Bartholdi, V. Ionin, A. Kuzminskiy, R. Mikhailov, *On the Whitehead asphericity
   conjecture*, arXiv:2612.22493.
 * [SC25] I. Sadofschi Costa, *Group actions on contractible 2-complexes I*, Invent. Math. **242**

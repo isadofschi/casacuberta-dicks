@@ -26,7 +26,7 @@ Released under the Apache 2.0 license, see `LICENSE`. The vendored code is also 
 
 ## References
 
-- [SC26] I. Sadofschi Costa, *The Casacuberta–Dicks conjecture*, preprint, 2026.
+- [SC26] I. Sadofschi Costa, *The Casacuberta–Dicks conjecture*, arXiv:2612.25001.
 - [SC25] I. Sadofschi Costa, *Group actions on contractible 2-complexes I*, Invent. Math. **242**
   (2025), 531–562, arXiv:2102.11458.
 - [PSC25] K. I. Piterman, I. Sadofschi Costa, *Group actions on contractible 2-complexes II*,

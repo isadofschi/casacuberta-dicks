@@ -31,7 +31,7 @@ There are three ingredients:
   Invent. Math. **242** (2025), 563–570, arXiv:2102.11459.
 - [SC25] I. Sadofschi Costa, *Group actions on contractible 2-complexes I*, Invent. Math. **242**
   (2025), 531–562, arXiv:2102.11458.
-- [SC26] I. Sadofschi Costa, *The Casacuberta–Dicks conjecture*, preprint, 2026.
+- [SC26] I. Sadofschi Costa, *The Casacuberta–Dicks conjecture*, arXiv:2612.25001.
 
 ## Checking the result
 
